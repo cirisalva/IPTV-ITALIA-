@@ -1,0 +1,24 @@
+{
+  "name": "IPTV ITALIA",
+  "short_name": "IPTV ITALIA",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#07111f",
+  "theme_color": "#111827",
+  "icons": [
+    {
+      "src": "./icon-192.png?v=9",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-512.png?v=9",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "description": "IPTV ITALIA v9: aggiunge piattaforme TV ufficiali e un pulsante esterno di riserva quando un canale non può essere mostrato dentro l’app per iframe, DRM, login o abbonamento; restano programmi TV Sorrisi, ascolti, LCN, Sky, playlist, radio e meteo."
+}

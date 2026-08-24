@@ -1,0 +1,3029 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+
+<title>IPTV ITALIA</title>
+
+<meta name="theme-color" content="#111827">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="IPTV Italia">
+
+<link rel="manifest" href="./manifest.webmanifest?v=8">
+<link rel="apple-touch-icon" sizes="180x180" href="./icon-180.png?v=6">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=6">
+<link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png?v=6">
+
+<script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.18/dist/hls.min.js"></script>
+
+<style>
+:root{
+  --bg:#07111f;
+  --panel:#0d1b2a;
+  --panel2:#12243a;
+  --text:#f5f7fb;
+  --muted:#98a8bd;
+  --blue:#1976d2;
+  --blue2:#2d8cff;
+  --line:#203752;
+  --green:#2e7d32;
+  --red:#d32f2f;
+  --yellow:#f9a825;
+}
+
+*{box-sizing:border-box}
+
+html,body{
+  margin:0;
+  min-height:100%;
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  background:
+    radial-gradient(circle at 20% 0,#12315a55,transparent 35%),
+    linear-gradient(180deg,#06101d,#0a1522);
+  color:var(--text);
+}
+
+body{
+  padding-bottom:100px;
+}
+
+.app{
+  max-width:1100px;
+  margin:auto;
+  padding:16px;
+}
+
+header{
+  display:flex;
+  justify-content:space-between;
+  align-items:flex-start;
+  gap:15px;
+  margin-bottom:14px;
+}
+
+.brand-small{
+  color:#6cb1ff;
+  font-size:12px;
+  font-weight:900;
+  letter-spacing:.14em;
+}
+
+h1{
+  margin:4px 0 2px;
+  font-size:2.2rem;
+}
+
+h2{
+  margin:0 0 12px;
+  font-size:1.25rem;
+}
+
+h3{
+  margin:0 0 8px;
+  font-size:1rem;
+}
+
+.sub,.note,.muted{
+  color:var(--muted);
+}
+
+.sub{
+  margin:0;
+}
+
+.clock{
+  text-align:right;
+  flex:0 0 auto;
+}
+
+.clock-time{
+  font-size:1.5rem;
+  font-weight:900;
+}
+
+.clock-date{
+  color:var(--muted);
+  font-size:12px;
+}
+
+.card{
+  background:#0d1b2aee;
+  border:1px solid var(--line);
+  border-radius:20px;
+  padding:15px;
+  margin-bottom:14px;
+  box-shadow:0 12px 30px #00000025;
+}
+
+.player-wrap{
+  background:#000;
+  border-radius:18px;
+  overflow:hidden;
+  border:1px solid #273b53;
+}
+
+video{
+  width:100%;
+  min-height:210px;
+  max-height:62vh;
+  display:block;
+  background:#000;
+}
+
+.player-info{
+  display:flex;
+  justify-content:space-between;
+  gap:10px;
+  align-items:center;
+  margin-top:10px;
+}
+
+.current-title{
+  font-weight:900;
+  font-size:1.08rem;
+}
+
+.status{
+  min-height:18px;
+  color:var(--muted);
+  font-size:13px;
+  margin-top:8px;
+}
+
+.tabs{
+  position:sticky;
+  top:8px;
+  z-index:1000;
+  display:flex;
+  gap:6px;
+  overflow-x:auto;
+  padding:6px;
+  margin-bottom:14px;
+  border:1px solid var(--line);
+  border-radius:18px;
+  background:#081523ee;
+  backdrop-filter:blur(14px);
+}
+
+.tab{
+  flex:0 0 83px;
+  border:0;
+  border-radius:13px;
+  padding:10px 6px;
+  background:transparent;
+  color:var(--muted);
+  font-weight:900;
+  cursor:pointer;
+}
+
+.tab.active{
+  background:var(--blue);
+  color:#fff;
+}
+
+.panel{display:none}
+.panel.active{display:block}
+
+input,textarea,select{
+  width:100%;
+  padding:12px 13px;
+  border:1px solid var(--line);
+  border-radius:13px;
+  background:#0b1726;
+  color:var(--text);
+  font:inherit;
+  outline:none;
+}
+
+textarea{
+  min-height:125px;
+  resize:vertical;
+}
+
+input:focus,textarea:focus,select:focus{
+  border-color:#3f8ee8;
+  box-shadow:0 0 0 3px #1976d222;
+}
+
+button,.btn{
+  border:0;
+  border-radius:13px;
+  padding:11px 13px;
+  background:var(--blue);
+  color:white;
+  font-weight:900;
+  cursor:pointer;
+  text-decoration:none;
+  text-align:center;
+  display:inline-block;
+}
+
+.secondary{
+  background:#13263c;
+  border:1px solid #2b4868;
+  color:#d9eaff;
+}
+
+.danger{
+  background:#451b1b;
+  border:1px solid #783434;
+}
+
+.success{
+  background:#164a2b;
+  border:1px solid #277446;
+}
+
+.grid2{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:9px;
+}
+
+.grid3{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:9px;
+}
+
+.actions{
+  display:flex;
+  gap:8px;
+  flex-wrap:wrap;
+  margin-top:9px;
+}
+
+.actions > *{
+  flex:1 1 130px;
+}
+
+.toolbar{
+  display:flex;
+  gap:8px;
+  flex-wrap:wrap;
+  margin-bottom:11px;
+}
+
+.toolbar > *{
+  flex:1 1 160px;
+}
+
+.channel-list{
+  display:grid;
+  gap:8px;
+}
+
+.channel{
+  display:grid;
+  grid-template-columns:54px 1fr auto;
+  gap:10px;
+  align-items:center;
+  padding:9px;
+  border:1px solid var(--line);
+  border-radius:15px;
+  background:#0a1725;
+}
+
+.logo{
+  width:54px;
+  height:54px;
+  border-radius:12px;
+  object-fit:contain;
+  background:#14263a;
+}
+
+.logo-fallback{
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  font-size:25px;
+}
+
+.channel-name{
+  font-weight:900;
+}
+
+.channel-group{
+  color:var(--muted);
+  font-size:12px;
+  margin-top:3px;
+}
+
+.channel-actions{
+  display:flex;
+  gap:5px;
+  flex-direction:column;
+}
+
+.small-btn{
+  padding:8px 9px;
+  min-width:48px;
+}
+
+.favorite{
+  background:#493c12;
+  color:#ffd75a;
+}
+
+.epg-box{
+  display:grid;
+  gap:8px;
+}
+
+.epg-row{
+  padding:11px;
+  border:1px solid var(--line);
+  border-radius:13px;
+  background:#0a1725;
+}
+
+.epg-time{
+  font-weight:900;
+  color:#80bbff;
+}
+
+.epg-title{
+  font-weight:800;
+  margin-top:4px;
+}
+
+.links-grid{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:9px;
+}
+
+.link-card{
+  display:block;
+  padding:13px;
+  border:1px solid var(--line);
+  border-radius:15px;
+  color:inherit;
+  text-decoration:none;
+  background:#0a1725;
+}
+
+.link-card small{
+  display:block;
+  color:var(--muted);
+  margin-top:4px;
+}
+
+.weather-strip{
+  display:flex;
+  gap:8px;
+  overflow:auto;
+  padding:3px 0 6px;
+}
+
+.weather-hour{
+  min-width:100px;
+  text-align:center;
+  padding:12px 8px;
+  border:1px solid var(--line);
+  border-radius:14px;
+  background:#0a1725;
+}
+
+.weather-icon{
+  font-size:27px;
+  margin:5px 0;
+}
+
+.weather-temp{
+  font-size:19px;
+  font-weight:900;
+}
+
+.counter{
+  display:inline-block;
+  padding:4px 8px;
+  border-radius:999px;
+  background:#152a43;
+  color:#aaccf6;
+  font-size:12px;
+  font-weight:900;
+}
+
+hr{
+  border:0;
+  border-top:1px solid var(--line);
+  margin:14px 0;
+}
+
+.file-label{
+  display:block;
+  padding:12px;
+  border:1px dashed #365576;
+  border-radius:13px;
+  text-align:center;
+  cursor:pointer;
+  color:#c9def6;
+}
+
+.file-label input{
+  display:none;
+}
+
+
+
+/* v2: Ascolti TV + programmazione multi-giorno */
+.day-nav{
+  display:flex;
+  gap:7px;
+  overflow-x:auto;
+  padding:4px 0 7px;
+}
+.day-chip{
+  flex:0 0 auto;
+  background:#13263c;
+  border:1px solid #2b4868;
+  color:#d9eaff;
+  padding:9px 11px;
+}
+.day-chip.active{
+  background:var(--blue);
+  border-color:var(--blue2);
+  color:#fff;
+}
+.schedule-day{
+  border:1px solid var(--line);
+  border-radius:15px;
+  padding:12px;
+  background:#0a1725;
+  margin-top:8px;
+}
+.schedule-day h3{margin-bottom:7px}
+.schedule-mini{
+  display:grid;
+  gap:5px;
+  color:#cfe1f7;
+  font-size:13px;
+}
+.audience-list{
+  display:grid;
+  gap:8px;
+}
+.audience-row{
+  padding:12px;
+  border:1px solid var(--line);
+  border-radius:14px;
+  background:#0a1725;
+}
+.audience-row .metrics{
+  display:flex;
+  gap:12px;
+  flex-wrap:wrap;
+  margin-top:6px;
+  color:#bcd4ee;
+  font-weight:800;
+}
+.audience-source{
+  display:flex;
+  gap:8px;
+  flex-wrap:wrap;
+  margin-top:10px;
+}
+.audience-source a{
+  flex:1 1 190px;
+}
+.date-grid{
+  display:grid;
+  grid-template-columns:minmax(180px,1fr) auto;
+  gap:8px;
+  align-items:center;
+}
+.badge-live{
+  display:inline-block;
+  padding:3px 7px;
+  border-radius:999px;
+  background:#b71c1c;
+  color:#fff;
+  font-size:11px;
+  font-weight:900;
+  margin-right:5px;
+}
+
+
+/* v3: numerazione TV, catalogo ufficiale, Sky e Auditel */
+.lcn-badge{
+  display:inline-flex;align-items:center;justify-content:center;
+  min-width:42px;padding:4px 8px;border-radius:9px;
+  background:#0f5ca8;color:#fff;font-size:12px;font-weight:950;
+  margin-right:7px;vertical-align:middle;
+}
+.lcn-badge.sky{background:#5b2aa8}
+.lcn-badge.local{background:#9a5a00}
+.pay-badge,.free-badge,.source-badge{
+  display:inline-block;padding:3px 7px;border-radius:999px;font-size:11px;font-weight:900;margin-left:5px
+}
+.pay-badge{background:#4b1f6f;color:#ecd8ff;border:1px solid #7843a3}
+.free-badge{background:#153c2a;color:#baf6d2;border:1px solid #28694a}
+.source-badge{background:#1b2e46;color:#bdd9fa;border:1px solid #365776}
+.official-grid,.guide-catalog,.auditel-grid{display:grid;gap:8px}
+.official-channel,.guide-channel,.auditel-channel{
+  padding:12px;border:1px solid var(--line);border-radius:14px;background:#0a1725
+}
+.official-channel-head,.guide-channel-head,.auditel-channel-head{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap
+}
+.official-channel-name,.guide-channel-name,.auditel-channel-name{font-weight:900}
+.category-title{font-weight:950;margin:14px 0 7px;color:#cfe5ff}
+.channel-number-line{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+.guide-controls,.auditel-controls{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.guide-channel .actions,.auditel-channel .actions{margin-top:8px}
+.auditel-metrics{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:8px}
+.auditel-metric{padding:9px;border-radius:11px;background:#112239;border:1px solid #294561}
+.auditel-metric small{display:block;color:var(--muted)}
+.auditel-metric b{display:block;font-size:18px;margin-top:2px}
+.info-official{padding:11px;border-left:4px solid #2f80ed;background:#0d1d30;border-radius:10px;margin-top:10px}
+.number-sort{min-width:150px}
+
+
+
+/* v6: link ufficiali direttamente nelle schede canale */
+.official-channel-link{
+  display:inline-flex;
+  align-items:center;
+  gap:5px;
+  margin-top:6px;
+  color:#8cc7ff;
+  font-size:12px;
+  font-weight:900;
+  text-decoration:none;
+  padding:5px 8px;
+  border:1px solid #2d5f91;
+  background:#102a44;
+  border-radius:9px;
+}
+.official-channel-link:hover{background:#153a5e}
+
+.channel-source-actions{
+  display:flex;
+  flex-wrap:wrap;
+  gap:6px;
+  margin-top:8px;
+}
+.channel-source-btn{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:5px;
+  min-height:34px;
+  padding:7px 10px;
+  border-radius:10px;
+  border:1px solid #2a4764;
+  background:#10233b;
+  color:#dbeafe;
+  font-size:12px;
+  font-weight:800;
+  text-decoration:none;
+  cursor:pointer;
+}
+.channel-source-btn:hover{background:#173b5f;border-color:#2b6ca3}
+.channel-source-btn.programs{border-color:#315c8b}
+.channel-source-btn.audience{border-color:#6f4f2f}
+.source-mini-note{font-size:11px;color:var(--muted);margin-top:5px;line-height:1.35}
+
+
+/* v5: aggiornamento programmazione per canale + ascolti giornalieri per fascia */
+.guide-inline{margin-top:9px;padding:9px;border-radius:12px;background:#0c1b2e;border:1px solid #284765;display:none}
+.guide-inline.show{display:block}
+.guide-inline .mini-program{display:grid;grid-template-columns:54px 1fr;gap:8px;padding:6px 0;border-bottom:1px solid #203a55}
+.guide-inline .mini-program:last-child{border-bottom:0}
+.guide-inline .mini-time{font-weight:900;color:#8bc6ff}
+.guide-inline .mini-title{font-weight:800}
+.guide-updated{font-size:.78rem;color:var(--muted);margin-top:6px}
+.daypart-toolbar{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.daypart-block{border:1px solid #2b4865;border-radius:14px;overflow:hidden;background:#0d1b2d;margin-top:10px}
+.daypart-title{padding:10px 12px;background:#122843;font-weight:900;display:flex;justify-content:space-between;gap:8px;align-items:center}
+.daypart-row{padding:11px 12px;border-top:1px solid #203a55}
+.daypart-row:first-of-type{border-top:0}
+.daypart-row-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.daypart-channel{font-weight:900}
+.daypart-text{margin-top:6px;line-height:1.42;color:#d8e7f6}
+.daypart-metrics{display:flex;gap:7px;flex-wrap:wrap;margin-top:7px}
+.daypart-metrics span{padding:4px 8px;border-radius:999px;background:#132a44;border:1px solid #315578;font-size:.82rem}
+.batch-status{margin-top:8px}
+@media(max-width:760px){.daypart-toolbar{grid-template-columns:1fr}}
+
+/* v4: TV Sorrisi e Canzoni + ascolti programma per programma */
+.source-official{border:1px solid #5f9ee8;background:linear-gradient(180deg,rgba(26,87,151,.24),rgba(11,27,47,.45));border-radius:14px;padding:12px;margin-top:10px}
+.source-official b{color:#d8ebff}
+.sorrisi-viewer{display:grid;gap:10px}
+.sorrisi-program{display:grid;grid-template-columns:64px 1fr;gap:10px;padding:11px 0;border-bottom:1px solid var(--line)}
+.sorrisi-time{font-weight:900;color:#8bc6ff;font-size:1.05rem}
+.sorrisi-title{font-weight:850}
+.sorrisi-genre{font-size:.82rem;color:var(--muted);margin-top:3px}
+.program-audience-list{display:grid;gap:9px;margin-top:10px}
+.program-audience-row{border:1px solid var(--line);border-radius:13px;padding:12px;background:rgba(255,255,255,.025)}
+.program-audience-row .metrics{display:flex;flex-wrap:wrap;gap:8px;margin-top:7px}
+.program-audience-row .metrics span{padding:5px 9px;border-radius:999px;background:#10243b;border:1px solid #294d73;font-size:.86rem}
+.program-source{font-size:.78rem;color:var(--muted);margin-top:6px}
+
+@media(max-width:760px){
+  .guide-controls,.auditel-controls,.auditel-metrics{grid-template-columns:1fr}
+}
+
+@media(max-width:760px){
+  .app{padding:12px}
+  header{align-items:center}
+  .grid2,.grid3,.links-grid{grid-template-columns:1fr}
+  .tabs{
+    position:fixed;
+    left:10px;
+    right:10px;
+    bottom:10px;
+    top:auto;
+    margin:0;
+  }
+  .channel{
+    grid-template-columns:48px 1fr auto;
+  }
+  .logo{
+    width:48px;
+    height:48px;
+  }
+  video{
+    min-height:190px;
+  }
+}
+
+/* v8: visualizzatore interno canali ufficiali + programmi inline */
+.internal-viewer{
+  position:fixed;inset:0;z-index:9999;background:rgba(3,10,18,.96);
+  display:none;flex-direction:column;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
+}
+.internal-viewer.show{display:flex}
+.internal-viewer-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;background:#0b1a2b;border-bottom:1px solid #274765}
+.internal-viewer-title{font-weight:900;font-size:18px;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.internal-viewer-note{padding:8px 14px;color:var(--muted);font-size:12px;background:#0d2035;border-bottom:1px solid #203a55}
+.internal-viewer-frame{width:100%;flex:1;border:0;background:#fff;min-height:0}
+.internal-viewer-close{border:1px solid #31577d;background:#132a44;color:#fff;border-radius:12px;padding:10px 14px;font-weight:900}
+.internal-programs{margin-top:9px;padding:9px;border-radius:12px;background:#0c1b2e;border:1px solid #284765;display:none}
+.internal-programs.show{display:block}
+.internal-program-row{display:grid;grid-template-columns:58px 1fr;gap:8px;padding:7px 0;border-bottom:1px solid #203a55}
+.internal-program-row:last-child{border-bottom:0}
+.internal-program-time{font-weight:900;color:#7fc4ff}
+.internal-program-title{font-weight:800}
+.internal-program-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:9px}
+.channel-source-btn.watch{background:#0f6ed7;border-color:#2d91ff;color:white}
+.channel-source-btn.inside{background:#12395a;border-color:#2c5f8e;color:#d9ecff}
+
+/* v9: piattaforme ufficiali e fallback esterno */
+.platform-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.platform-card{display:flex;flex-direction:column;gap:8px;padding:14px;border:1px solid #294867;border-radius:15px;background:#0d1b2a}
+.platform-card .platform-name{font-weight:900;font-size:1.05rem}
+.platform-card .platform-desc{color:#9fb3c8;font-size:.9rem;line-height:1.35}
+.platform-badge{display:inline-flex;align-items:center;width:max-content;padding:4px 8px;border-radius:999px;background:#173b5f;color:#b9dcff;font-size:.75rem;font-weight:800}
+.channel-source-btn.external{background:#16422b;border-color:#2d8c55;color:#e0ffeb}
+.internal-viewer-actions{display:flex;gap:8px;flex-wrap:wrap;padding:10px 12px;background:#0b1827;border-bottom:1px solid #203752}
+.internal-viewer-actions .btn{flex:1;min-width:180px;text-align:center}
+
+</style>
+</head>
+
+<body>
+
+<div class="app">
+
+<header>
+  <div>
+    <div class="brand-small">IPTV ITALIA</div>
+    <h1>IPTV ITALIA</h1>
+    <p class="sub">Player personale per flussi e playlist che sei autorizzato a utilizzare.</p>
+    <div class="counter" style="margin-top:7px">v9 • Piattaforme ufficiali • TV esterna di riserva • Programmi • Ascolti</div>
+  </div>
+
+  <div class="clock">
+    <div id="clockTime" class="clock-time">--:--:--</div>
+    <div id="clockDate" class="clock-date">—</div>
+  </div>
+</header>
+
+<div class="card">
+
+  <div class="player-wrap">
+    <video id="video" controls playsinline></video>
+  </div>
+
+  <div class="player-info">
+    <div>
+      <div id="currentTitle" class="current-title">Nessun canale selezionato</div>
+      <div id="currentGroup" class="note">—</div>
+    </div>
+    <span id="channelCounter" class="counter">0 canali</span>
+  </div>
+
+  <div id="playerStatus" class="status">Inserisci un flusso oppure carica una playlist.</div>
+
+  <div class="grid2" style="margin-top:10px">
+    <input id="directUrl" type="url" placeholder="URL M3U8 / MP4 / stream">
+    <button id="directPlay">▶️ Riproduci URL</button>
+  </div>
+
+</div>
+
+<nav class="tabs">
+  <button class="tab active" data-panel="canali">📺<br>Canali</button>
+  <button class="tab" data-panel="playlist">📋<br>Playlist</button>
+  <button class="tab" data-panel="epg">🗓️<br>Programmi</button>
+  <button class="tab" data-panel="ascolti">📊<br>Ascolti</button>
+  <button class="tab" data-panel="preferiti">⭐<br>Preferiti</button>
+  <button class="tab" data-panel="campania">🌋<br>Campania</button>
+  <button class="tab" data-panel="nazionali">🇮🇹<br>Nazionali</button>
+  <button class="tab" data-panel="piattaforme">🌐<br>Piattaforme</button>
+  <button class="tab" data-panel="radio">📻<br>Radio</button>
+  <button class="tab" data-panel="meteo">🌦️<br>Meteo</button>
+  <button class="tab" data-panel="backup">💾<br>Backup</button>
+</nav>
+
+<section id="canali" class="panel active">
+
+  <div class="card">
+
+    <div class="toolbar">
+      <input id="searchChannels" placeholder="🔎 Cerca canale o numero TV...">
+      <select id="groupFilter">
+        <option value="">Tutte le categorie</option>
+      </select>
+      <select id="channelSort" class="number-sort">
+        <option value="number">🔢 Ordina per numero TV</option>
+        <option value="name">A-Z Nome</option>
+        <option value="group">Categoria</option>
+      </select>
+    </div>
+
+    <div class="actions">
+      <button id="refreshLists" class="secondary">🔄 Aggiorna lista</button>
+      <button id="refreshEpgTop" class="secondary">📅 Aggiorna EPG</button>
+      <button id="refreshAll" class="secondary">↻ Aggiorna tutto</button>
+    </div>
+
+    <div class="status" id="listStatus"></div>
+
+    <div id="channelList" class="channel-list"></div>
+
+  </div>
+
+</section>
+
+<section id="playlist" class="panel">
+
+  <div class="card">
+    <h2>📋 Aggiungi playlist M3U / M3U8</h2>
+
+    <div class="grid2">
+      <input id="playlistName" placeholder="Nome playlist, es. La mia TV">
+      <input id="playlistUrl" type="url" placeholder="URL playlist M3U / M3U8">
+    </div>
+
+    <div class="actions">
+      <button id="addPlaylistUrl">➕ Carica da URL</button>
+      <button id="refreshPlaylistUrl" class="secondary">🔄 Ricarica URL salvati</button>
+    </div>
+
+    <hr>
+
+    <h3>Incolla una playlist</h3>
+    <textarea id="playlistText" placeholder="#EXTM3U&#10;#EXTINF:-1,Canale...&#10;https://..."></textarea>
+
+    <div class="actions">
+      <button id="importPlaylistText">📥 Importa testo M3U</button>
+      <button id="clearChannels" class="danger">🗑️ Cancella canali personali</button>
+    </div>
+
+    <hr>
+
+    <label class="file-label">
+      📂 Importa file .m3u / .m3u8
+      <input id="m3uFile" type="file" accept=".m3u,.m3u8,text/plain">
+    </label>
+
+  </div>
+
+  <div class="card">
+    <h2>➕ Aggiungi canale manualmente</h2>
+
+    <div class="grid2">
+      <input id="manualName" placeholder="Nome canale">
+      <input id="manualNumber" inputmode="numeric" placeholder="Numero TV / LCN, es. 5">
+      <input id="manualGroup" placeholder="Categoria / gruppo">
+      <input id="manualUrl" type="url" placeholder="URL stream">
+      <input id="manualLogo" type="url" placeholder="URL logo (facoltativo)">
+    </div>
+
+    <div class="actions">
+      <button id="addManual">➕ Aggiungi canale</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Playlist URL salvate</h2>
+    <div id="savedPlaylists" class="channel-list"></div>
+  </div>
+
+</section>
+
+<section id="epg" class="panel">
+
+  <div class="card">
+
+    <h2>🗓️ Programmazione TV</h2>
+    <p class="note"><b>Fonte principale: TV Sorrisi e Canzoni.</b> Puoi scegliere un canale e una data e vedere la guida direttamente dentro IPTV ITALIA, senza dover uscire dall’app. L’EPG XMLTV resta disponibile come fonte personale alternativa.</p>
+
+    <div class="source-official">
+      <b>📺 TV Sorrisi e Canzoni — Guida TV</b>
+      <div class="note" style="margin-top:5px">Programmazione canale per canale, con oggi, domani e i giorni disponibili sul sito.</div>
+      <div class="actions" style="margin-top:8px">
+        <a class="btn secondary" href="https://www.sorrisi.com/guidatv/" target="_blank" rel="noopener">🌐 Sito ufficiale Sorrisi</a>
+        <button id="openSorrisiCurrent" class="secondary">📺 Apri canale su Sorrisi</button>
+      </div>
+    </div>
+
+    <div class="actions" style="margin-top:10px">
+      <button id="autoEpgItalia" class="secondary">🇮🇹 EPG automatica alternativa</button>
+      <button id="useTvitEpg" class="secondary">📡 Altra fonte EPG</button>
+    </div>
+
+    <div class="grid2" style="margin-top:10px">
+      <input id="epgUrl" type="url" placeholder="URL EPG XMLTV">
+      <button id="loadEpg">📅 Carica / aggiorna EPG</button>
+    </div>
+
+    <div class="actions">
+      <label class="file-label" style="flex:1">
+        📂 Importa file XMLTV
+        <input id="epgFile" type="file" accept=".xml,.xmltv,text/xml,application/xml">
+      </label>
+    </div>
+
+    <div id="epgStatus" class="status"></div>
+
+  </div>
+
+  <div class="card">
+    <h2>📺 Guida Sorrisi dentro l’app</h2>
+    <p class="note">Scegli il canale e la data. IPTV ITALIA legge la programmazione pubblica di TV Sorrisi e Canzoni e mostra orari e titoli direttamente nell’app. Il sito originale resta solo come riferimento facoltativo.</p>
+    <div class="grid3">
+      <select id="sorrisiChannel"></select>
+      <input id="sorrisiDate" type="date">
+      <button id="loadSorrisiGuide">🔄 Aggiorna canale</button>
+    </div>
+    <div class="day-nav" style="margin-top:10px">
+      <button class="day-chip" data-sorrisi-shift="-1">← Ieri</button>
+      <button class="day-chip" data-sorrisi-shift="0">Oggi</button>
+      <button class="day-chip" data-sorrisi-shift="1">Domani</button>
+      <button class="day-chip" data-sorrisi-shift="2">+2</button>
+      <button class="day-chip" data-sorrisi-shift="3">+3</button>
+      <button class="day-chip" data-sorrisi-shift="4">+4</button>
+      <button class="day-chip" data-sorrisi-shift="5">+5</button>
+      <button class="day-chip" data-sorrisi-shift="6">+6</button>
+      <button class="day-chip" data-sorrisi-shift="7">+7</button>
+    </div>
+    <div id="sorrisiStatus" class="status">Scegli un canale e premi “Aggiorna canale”.</div>
+    <div id="sorrisiResults" class="sorrisi-viewer"></div>
+    <div class="actions" style="margin-top:10px">
+      <a id="sorrisiOriginalLink" class="btn secondary" href="https://www.sorrisi.com/guidatv/" target="_blank" rel="noopener">🌐 Apri pagina originale Sorrisi</a>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>📚 Programmazione divisa per categoria</h2>
+    <p class="note">Canali in chiaro con numerazione LCN MIMIT e canali Sky a pagamento. Ogni canale ha un pulsante per la programmazione su TV Sorrisi e Canzoni. Per Sky l’app mostra solo la guida: nessuno stream a pagamento viene aggirato.</p>
+    <div class="guide-controls">
+      <select id="guideCategory">
+        <option value="">Tutte le categorie</option>
+        <option value="Generalisti">📺 Generalisti DTT</option>
+        <option value="Cinema e Serie">🎬 Cinema e Serie DTT</option>
+        <option value="News">📰 News</option>
+        <option value="Sport">⚽ Sport</option>
+        <option value="Bambini">🧒 Bambini</option>
+        <option value="Lifestyle e Documentari">🌍 Lifestyle e Documentari</option>
+        <option value="Musica">🎵 Musica</option>
+        <option value="Sky Intrattenimento">💳 Sky Intrattenimento</option>
+        <option value="Sky Sport">💳 Sky Sport</option>
+        <option value="Sky Cinema">💳 Sky Cinema</option>
+        <option value="Sky Kids">💳 Sky Kids</option>
+      </select>
+      <input id="guideSearch" placeholder="🔎 Cerca canale...">
+    </div>
+    <div class="actions">
+      <button id="refreshGuideCategory">🔄 Aggiorna categoria</button>
+      <a class="btn secondary" href="https://assistenza.sky.it/programmazione" target="_blank" rel="noopener">🛰️ Guida Sky ufficiale</a>
+      <a class="btn secondary" href="https://www.mimit.gov.it/it/comunicazioni/televisione/fornitori-di-servizi-di-media-audiovisivi-fsma/banda-700-fsma-nazionali" target="_blank" rel="noopener">🔢 LCN MIMIT ufficiali</a>
+    </div>
+    <div id="guideBatchStatus" class="status batch-status">Puoi aggiornare un singolo canale oppure scegliere una categoria e premere “Aggiorna categoria”.</div>
+    <div id="officialGuideChannels" class="guide-catalog" style="margin-top:10px"></div>
+  </div>
+
+  <div class="card">
+    <h2>Adesso / Dopo</h2>
+    <div id="currentEpg" class="epg-box">
+      <div class="epg-row">Seleziona un canale.</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>📺 Programmazione del giorno</h2>
+
+    <div class="grid3">
+      <select id="scheduleChannel">
+        <option value="__current__">📺 Canale in riproduzione</option>
+      </select>
+      <input id="scheduleDate" type="date">
+      <button id="showSchedule">Mostra programmi</button>
+    </div>
+
+    <div class="day-nav" style="margin-top:10px">
+      <button class="day-chip" data-schedule-shift="-1">← Ieri</button>
+      <button class="day-chip" data-schedule-shift="0">Oggi</button>
+      <button class="day-chip" data-schedule-shift="1">Domani</button>
+      <button class="day-chip" data-schedule-shift="2">+2</button>
+      <button class="day-chip" data-schedule-shift="3">+3</button>
+      <button class="day-chip" data-schedule-shift="4">+4</button>
+      <button class="day-chip" data-schedule-shift="5">+5</button>
+      <button class="day-chip" data-schedule-shift="6">+6</button>
+      <button class="day-chip" data-schedule-shift="7">+7</button>
+    </div>
+
+    <div id="scheduleSummary" class="status">Carica una guida EPG per vedere la programmazione.</div>
+    <div id="daySchedule" class="epg-box"></div>
+  </div>
+
+  <div class="card">
+    <h2>📆 Prossimi 7 giorni</h2>
+    <div id="weekSchedule" class="schedule-mini">
+      Carica una guida EPG e scegli un canale.
+    </div>
+  </div>
+
+</section>
+
+<section id="ascolti" class="panel">
+
+  <div class="card">
+    <h2>📊 Ascolti TV</h2>
+    <p class="note">Qui trovi gli <b>ascolti programma per programma</b>, la ricerca per data e anche i dati Auditel ufficiali canale per canale. I valori non vengono mai inventati: se una fonte non pubblica il dato, l’app lo segnala.</p>
+
+    <div class="links-grid">
+      <a class="link-card" href="https://www.auditel.it/ascolti/" target="_blank" rel="noopener"><b>📈 Auditel ufficiale</b><small>Ascolti e metodologia</small></a>
+      <a class="link-card" href="https://www.auditel.it/dati/" target="_blank" rel="noopener"><b>🗃️ Archivio Auditel</b><small>Report pubblici</small></a>
+      <a class="link-card" href="https://www.davidemaggio.it/ascolti-tv" target="_blank" rel="noopener"><b>📰 Ascolti giornalieri</b><small>Rassegna con dati Auditel</small></a>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>🎯 Ascolti programma per programma</h2>
+    <p class="note">Cerca il nome di un programma — per esempio <b>La Ruota della Fortuna</b> — e l’app mostra, quando pubblicati, <b>spettatori</b> e <b>share</b> per la data scelta.</p>
+    <div class="source-official">
+      <b>📈 Misurazione: Auditel</b>
+      <div class="note" style="margin-top:5px">Auditel misura gli ascolti. Il database integrale programma-per-programma è soggetto a licenza; l’app mostra valori pubblicati in rassegne giornaliere che riportano dati Auditel e lascia sempre i collegamenti per la verifica sulle fonti ufficiali e sugli uffici stampa.</div>
+      <div class="actions" style="margin-top:8px">
+        <a class="btn secondary" href="https://www.auditel.it/ascolti/" target="_blank" rel="noopener">🏛️ Auditel ufficiale</a>
+        <a class="btn secondary" href="https://www.quimediaset.it/comunicati/" target="_blank" rel="noopener">📣 Ufficio stampa Mediaset</a>
+        <a class="btn secondary" href="https://www.rai.it/ufficiostampa/" target="_blank" rel="noopener">📣 Ufficio stampa Rai</a>
+      </div>
+    </div>
+    <div class="grid3" style="margin-top:10px">
+      <input id="programAudienceSearch" placeholder="🔎 Nome programma, es. La Ruota della Fortuna">
+      <input id="programAudienceDate" type="date">
+      <button id="loadProgramAudience">📊 Cerca ascolto</button>
+    </div>
+    <div class="actions" style="margin-top:8px">
+      <button id="exampleRuota" class="secondary">🎡 La Ruota della Fortuna</button>
+      <button id="programAudienceLatest" class="secondary">📡 Ultimo giorno disponibile</button>
+      <button id="verifyProgramOfficial" class="secondary">🏛️ Verifica fonte ufficiale</button>
+    </div>
+    <div id="programAudienceStatus" class="status">Inserisci un programma e scegli una data.</div>
+    <div id="programAudienceResults" class="program-audience-list"></div>
+  </div>
+
+  <div class="card">
+    <h2>🏛️ Auditel ufficiale — canale per canale</h2>
+    <p class="note">Dati ufficiali Auditel del report pubblico <b>Sintesi Mensile Giugno 2026</b>, target Individui 4+, fascia 20:30–22:30, dati Live + Vosdal + VOD All Screen. È il più recente report mensile pubblico trovato nella dashboard Auditel al momento dell'aggiornamento.</p>
+    <div class="info-official">Auditel pubblica gratuitamente sul sito i dati delle emittenti nazionali come <b>giorno medio mensile</b> e report settimanali digitali. Il dettaglio giornaliero completo canale-per-canale è distribuito agli utenti professionali/software house, quindi l'app non inventa valori giornalieri ufficiali.</div>
+    <div class="auditel-controls">
+      <select id="auditelCategory">
+        <option value="">Tutti i canali</option>
+        <option value="Rai">Rai</option>
+        <option value="Mediaset">Mediaset</option>
+        <option value="La7">La7</option>
+        <option value="Warner Bros. Discovery">Warner Bros. Discovery</option>
+        <option value="Sky">Sky</option>
+        <option value="Altri">Altri</option>
+      </select>
+      <input id="auditelSearch" placeholder="🔎 Cerca canale Auditel...">
+    </div>
+    <div class="actions">
+      <a class="btn secondary" href="https://www.auditel.it/dati/" target="_blank" rel="noopener">📊 Dashboard Auditel</a>
+      <a class="btn secondary" href="https://www.auditel.it/wp-content/uploads/2026/06/Sintesi-Mensile-Giugno-2026_TA.xlsx.pdf" target="_blank" rel="noopener">📄 Report ufficiale</a>
+    </div>
+    <div id="officialAudienceList" class="auditel-grid" style="margin-top:10px"></div>
+  </div>
+
+  <div class="card">
+    <h2>📺 Ascolti del giorno — canale per canale</h2>
+    <p class="note">Formato come la rassegna giornaliera di <b>DavideMaggio.it</b>: prima serata, access prime time, preserale, mattina, mezzogiorno, pomeriggio, seconda serata e telegiornali. I dati riportati sono quelli pubblicati nella pagina della data scelta e riferiti ad Auditel.</p>
+
+    <div class="date-grid">
+      <input id="audienceDate" type="date">
+      <button id="loadAudience">🔄 Aggiorna ascolti</button>
+    </div>
+    <div class="daypart-toolbar">
+      <select id="audienceDaypartFilter">
+        <option value="">Tutte le fasce del giorno</option>
+        <option>Prima serata</option><option>Access Prime Time</option><option>Preserale</option><option>Daytime Mattina</option><option>Daytime Mezzogiorno</option><option>Daytime Pomeriggio</option><option>Seconda Serata</option><option>Telegiornali</option>
+      </select>
+      <input id="audienceChannelSearch" placeholder="🔎 Filtra canale o programma...">
+    </div>
+    <div class="day-nav" style="margin-top:10px">
+      <button class="day-chip" data-audience-shift="-1">Ieri</button><button class="day-chip" data-audience-shift="-2">-2 giorni</button><button class="day-chip" data-audience-shift="-3">-3</button><button class="day-chip" data-audience-shift="-4">-4</button><button class="day-chip" data-audience-shift="-5">-5</button><button class="day-chip" data-audience-shift="-6">-6</button><button class="day-chip" data-audience-shift="-7">-7</button>
+    </div>
+    <div class="actions">
+      <button id="latestAudience" class="secondary">📡 Ultimo giorno disponibile</button>
+      <a id="dailyAudienceSource" class="btn secondary" href="https://www.davidemaggio.it/ascolti-tv" target="_blank" rel="noopener">📰 Apri fonte DavideMaggio</a>
+      <a class="btn secondary" href="https://www.auditel.it/ascolti/" target="_blank" rel="noopener">📈 Auditel</a>
+    </div>
+    <div id="audienceStatus" class="status">Scegli una data e premi “Aggiorna ascolti”.</div>
+    <div id="audienceResults" class="audience-list" style="margin-top:10px"></div>
+  </div>
+
+  <div class="card">
+    <h2>📅 Scorsi 7 giorni</h2>
+    <p class="note">Tocca un giorno per caricare gli ascolti di quella data.</p>
+    <div id="audienceDays" class="day-nav"></div>
+  </div>
+
+</section>
+
+<section id="preferiti" class="panel">
+
+  <div class="card">
+    <h2>⭐ Preferiti</h2>
+    <div id="favoriteList" class="channel-list"></div>
+  </div>
+
+</section>
+
+<section id="campania" class="panel">
+
+  <div class="card">
+    <h2>🌋 TV e servizi Campania</h2>
+    <p class="note">Collegamenti ai siti ufficiali o alle pagine ufficiali di diretta. I numeri mostrati sono LCN Campania MIMIT (aggiornamento giugno 2025).</p>
+
+    <div class="links-grid">
+      <a class="link-card" href="https://www.canale21.it/streaming-canale-21-campania/" target="_blank" rel="noopener"><b><span class="lcn-badge local">10</span> Canale 21</b><small>Streaming ufficiale</small></a>
+      <a class="link-card" href="https://telecapri.it/" target="_blank" rel="noopener"><b><span class="lcn-badge local">15</span> Telecapri</b><small>Sito ufficiale</small></a>
+      <a class="link-card" href="https://www.ottochannel.tv/" target="_blank" rel="noopener"><b><span class="lcn-badge local">16</span> OttoChannel</b><small>Sito ufficiale</small></a>
+      <a class="link-card" href="https://www.televomero.it/live-tv/" target="_blank" rel="noopener"><b><span class="lcn-badge local">11</span> Televomero</b><small>Live TV</small></a>
+      <a class="link-card" href="https://www.canale9.it/" target="_blank" rel="noopener"><b><span class="lcn-badge local">12</span> Canale 9</b><small>Sito ufficiale</small></a>
+      <a class="link-card" href="https://www.teleatv.it/" target="_blank" rel="noopener"><b><span class="lcn-badge local">13</span> Tele A</b><small>Sito ufficiale</small></a>
+      <a class="link-card" href="https://www.canaleotto.it/" target="_blank" rel="noopener"><b><span class="lcn-badge local">14</span> Canale 8</b><small>Sito ufficiale</small></a>
+      <a class="link-card" href="https://www.teleclubitalia.it/" target="_blank" rel="noopener"><b><span class="lcn-badge local">77</span> TeleClubItalia</b><small>Sito ufficiale</small></a>
+      <a class="link-card" href="https://www.telenostra.tv/diretta-tv-telenostra/" target="_blank" rel="noopener"><b><span class="lcn-badge local">119</span> Telenostra</b><small>Diretta TV</small></a>
+      <a class="link-card" href="https://www.primativvu.it/" target="_blank" rel="noopener"><b>Prima Tivvù</b><small>Sito ufficiale</small></a>
+      <a class="link-card" href="https://www.itvonline.news/" target="_blank" rel="noopener"><b>Irpinia TV / ITV</b><small>Sito ufficiale</small></a>
+      <a class="link-card" href="https://www.liratv.it/" target="_blank" rel="noopener"><b>LiraTV</b><small>Sito ufficiale</small></a>
+      <a class="link-card" href="https://www.rtcquartarete.it/live" target="_blank" rel="noopener"><b>RTC Quarta Rete</b><small>Live</small></a>
+      <a class="link-card" href="https://www.105tv.it/" target="_blank" rel="noopener"><b>105 TV</b><small>Sito ufficiale</small></a>
+      <a class="link-card" href="https://www.italia2tv.it/" target="_blank" rel="noopener"><b>Italia 2 TV</b><small>Sito ufficiale</small></a>
+      <a class="link-card" href="https://www.stiletv.it/" target="_blank" rel="noopener"><b>StileTV</b><small>Sito ufficiale</small></a>
+      <a class="link-card" href="https://www.telecolore.it/" target="_blank" rel="noopener"><b>Telecolore</b><small>Sito ufficiale</small></a>
+      <a class="link-card" href="https://www.tvoggisalerno.it/" target="_blank" rel="noopener"><b>TV Oggi Salerno</b><small>Sito ufficiale</small></a>
+      <a class="link-card" href="https://videonola.tv/" target="_blank" rel="noopener"><b>Videonola</b><small>Sito ufficiale</small></a>
+      <a class="link-card" href="https://www.regione.campania.it/regione/it/multimedia/web-tv" target="_blank" rel="noopener"><b>Regione Campania Web TV</b><small>Web TV istituzionale</small></a>
+    </div>
+  </div>
+
+</section>
+
+<section id="nazionali" class="panel">
+
+  <div class="card">
+    <h2>🇮🇹 Canali nazionali ufficiali con numero TV</h2>
+    <p class="note">Numerazione LCN nazionale in chiaro: fonte ufficiale MIMIT, elenco aggiornato al 10 dicembre 2025.</p>
+    <div class="guide-controls">
+      <select id="officialCategory">
+        <option value="">Tutte le categorie</option>
+        <option value="Generalisti">Generalisti</option>
+        <option value="Cinema e Serie">Cinema e Serie</option>
+        <option value="Lifestyle e Documentari">Lifestyle e Documentari</option>
+        <option value="Bambini">Bambini</option>
+        <option value="News">News</option>
+        <option value="Sport">Sport</option>
+        <option value="Musica">Musica</option>
+      </select>
+      <input id="officialSearch" placeholder="🔎 Cerca canale o numero...">
+    </div>
+    <div id="officialNationalList" class="official-grid" style="margin-top:10px"></div>
+    <div class="actions">
+      <a class="btn secondary" href="https://www.mimit.gov.it/images/stories/documenti/LCN_PUBBLICAZIONE_10.12.2025.pdf" target="_blank" rel="noopener">📄 Elenco LCN MIMIT</a>
+      <a class="btn secondary" href="https://www.agcom.it/competenze/media/servizi-media/numerazione-automatica-lcn" target="_blank" rel="noopener">🏛️ Regole LCN AGCOM</a>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>🔗 Dirette e siti ufficiali</h2>
+    <div class="links-grid">
+      <a class="link-card" href="https://www.raiplay.it/dirette/" target="_blank" rel="noopener"><b><span class="lcn-badge">1–3</span> RaiPlay</b><small>Dirette Rai</small></a>
+      <a class="link-card" href="https://mediasetinfinity.mediaset.it/" target="_blank" rel="noopener"><b><span class="lcn-badge">4–6</span> Mediaset Infinity</b><small>Dirette Mediaset</small></a>
+      <a class="link-card" href="https://www.la7.it/dirette-tv" target="_blank" rel="noopener"><b><span class="lcn-badge">7</span> LA7</b><small>Diretta ufficiale</small></a>
+      <a class="link-card" href="https://www.tv8.it/streaming" target="_blank" rel="noopener"><b><span class="lcn-badge">8</span> TV8</b><small>Streaming ufficiale</small></a>
+      <a class="link-card" href="https://www.cielotv.it/streaming" target="_blank" rel="noopener"><b><span class="lcn-badge">26</span> Cielo</b><small>Streaming ufficiale</small></a>
+      <a class="link-card" href="https://www.tv2000.it/stream/" target="_blank" rel="noopener"><b><span class="lcn-badge">28</span> TV2000</b><small>Diretta ufficiale</small></a>
+      <a class="link-card" href="https://tg24.sky.it/" target="_blank" rel="noopener"><b><span class="lcn-badge">50</span> Sky TG24</b><small>Sito ufficiale</small></a>
+      <a class="link-card" href="https://pluto.tv/it/live-tv/" target="_blank" rel="noopener"><b>Pluto TV</b><small>Canali FAST ufficiali</small></a>
+    </div>
+  </div>
+
+</section>
+
+<section id="piattaforme" class="panel">
+  <div class="card">
+    <h2>🌐 Piattaforme TV ufficiali</h2>
+    <p class="note">Se un canale non si vede nel visualizzatore interno, aprilo sulla piattaforma ufficiale del broadcaster. IPTV ITALIA non aggira DRM, login, abbonamenti o blocchi di incorporamento.</p>
+    <div class="platform-grid" style="margin-top:12px">
+      <a class="platform-card" href="https://www.raiplay.it/dirette/" target="_blank" rel="noopener"><span class="platform-badge">GRATUITA</span><span class="platform-name">📺 RaiPlay</span><span class="platform-desc">Dirette Rai 1, Rai 2, Rai 3, Rai News 24, Rai Sport e altri canali Rai.</span></a>
+      <a class="platform-card" href="https://mediasetinfinity.mediaset.it/diretta/" target="_blank" rel="noopener"><span class="platform-badge">GRATUITA / ACCOUNT</span><span class="platform-name">▶️ Mediaset Infinity</span><span class="platform-desc">Dirette e contenuti Mediaset disponibili in base a diritti e territorio.</span></a>
+      <a class="platform-card" href="https://www.la7.it/dirette-tv" target="_blank" rel="noopener"><span class="platform-badge">GRATUITA</span><span class="platform-name">7️⃣ LA7</span><span class="platform-desc">Diretta ufficiale LA7.</span></a>
+      <a class="platform-card" href="https://www.tv8.it/streaming" target="_blank" rel="noopener"><span class="platform-badge">GRATUITA</span><span class="platform-name">8️⃣ TV8</span><span class="platform-desc">Streaming ufficiale TV8.</span></a>
+      <a class="platform-card" href="https://www.cielotv.it/streaming" target="_blank" rel="noopener"><span class="platform-badge">GRATUITA</span><span class="platform-name">☁️ Cielo</span><span class="platform-desc">Streaming ufficiale Cielo.</span></a>
+      <a class="platform-card" href="https://www.discoveryplus.com/it" target="_blank" rel="noopener"><span class="platform-badge">ACCOUNT / OFFERTA</span><span class="platform-name">🔵 discovery+</span><span class="platform-desc">Piattaforma ufficiale Warner Bros. Discovery per contenuti disponibili in Italia.</span></a>
+      <a class="platform-card" href="https://www.sky.it/tv/sky-go" target="_blank" rel="noopener"><span class="platform-badge">ABBONAMENTO SKY</span><span class="platform-name">🛰️ Sky Go</span><span class="platform-desc">Canali Sky e alcuni canali in chiaro inclusi nell'abbonamento compatibile.</span></a>
+      <a class="platform-card" href="https://www.nowtv.it/" target="_blank" rel="noopener"><span class="platform-badge">A PAGAMENTO</span><span class="platform-name">▶️ NOW</span><span class="platform-desc">Canali e contenuti Sky disponibili nei Pass NOW sottoscritti.</span></a>
+      <a class="platform-card" href="https://tg24.sky.it/diretta" target="_blank" rel="noopener"><span class="platform-badge">GRATUITA</span><span class="platform-name">📰 Sky TG24</span><span class="platform-desc">Diretta ufficiale di Sky TG24.</span></a>
+      <a class="platform-card" href="https://www.tv2000.it/stream/" target="_blank" rel="noopener"><span class="platform-badge">GRATUITA</span><span class="platform-name">✝️ TV2000</span><span class="platform-desc">Streaming ufficiale TV2000.</span></a>
+      <a class="platform-card" href="https://pluto.tv/it/live-tv/" target="_blank" rel="noopener"><span class="platform-badge">GRATUITA</span><span class="platform-name">🟣 Pluto TV</span><span class="platform-desc">Canali FAST ufficiali gratuiti.</span></a>
+      <a class="platform-card" href="https://www.supertennis.tv/" target="_blank" rel="noopener"><span class="platform-badge">UFFICIALE</span><span class="platform-name">🎾 SuperTennis</span><span class="platform-desc">Portale ufficiale SuperTennis.</span></a>
+      <a class="platform-card" href="https://www.sportitalia.com/" target="_blank" rel="noopener"><span class="platform-badge">UFFICIALE</span><span class="platform-name">⚽ Sportitalia</span><span class="platform-desc">Portale ufficiale Sportitalia.</span></a>
+    </div>
+  </div>
+</section>
+
+<section id="radio" class="panel">
+
+  <div class="card">
+    <h2>📻 Radio — collegamenti ufficiali</h2>
+
+    <div class="links-grid">
+      <a class="link-card" href="https://www.raiplaysound.it/" target="_blank" rel="noopener"><b>RaiPlay Sound</b><small>Radio Rai</small></a>
+      <a class="link-card" href="https://www.rtl.it/" target="_blank" rel="noopener"><b>RTL 102.5</b><small>Sito ufficiale</small></a>
+      <a class="link-card" href="https://www.rds.it/" target="_blank" rel="noopener"><b>RDS</b><small>Sito ufficiale</small></a>
+      <a class="link-card" href="https://www.deejay.it/" target="_blank" rel="noopener"><b>Radio Deejay</b><small>Sito ufficiale</small></a>
+      <a class="link-card" href="https://www.radioitalia.it/" target="_blank" rel="noopener"><b>Radio Italia</b><small>Sito ufficiale</small></a>
+      <a class="link-card" href="https://www.kisskiss.it/" target="_blank" rel="noopener"><b>Radio Kiss Kiss</b><small>Sito ufficiale</small></a>
+      <a class="link-card" href="https://www.radiomarte.it/" target="_blank" rel="noopener"><b>Radio Marte</b><small>Sito ufficiale</small></a>
+      <a class="link-card" href="https://www.105.net/" target="_blank" rel="noopener"><b>Radio 105</b><small>Sito ufficiale</small></a>
+      <a class="link-card" href="https://www.virginradio.it/" target="_blank" rel="noopener"><b>Virgin Radio</b><small>Sito ufficiale</small></a>
+      <a class="link-card" href="https://www.radio24.ilsole24ore.com/" target="_blank" rel="noopener"><b>Radio 24</b><small>Sito ufficiale</small></a>
+    </div>
+  </div>
+
+</section>
+
+<section id="meteo" class="panel">
+
+  <div class="card">
+    <h2>🌦️ Meteo orario</h2>
+
+    <div class="grid2">
+      <input id="weatherCity" placeholder="Es. Napoli">
+      <button id="weatherBtn">Cerca meteo</button>
+    </div>
+
+    <div id="weatherStatus" class="status"></div>
+
+    <div id="weatherHours" class="weather-strip"></div>
+  </div>
+
+</section>
+
+<section id="backup" class="panel">
+
+  <div class="card">
+    <h2>💾 Backup dati</h2>
+
+    <p class="note">
+      Salva o ripristina playlist, canali manuali, preferiti, URL EPG e impostazioni memorizzate nel browser.
+    </p>
+
+    <div class="actions">
+      <button id="exportBackup">⬇️ Esporta backup</button>
+
+      <label class="file-label" style="flex:1">
+        ⬆️ Importa backup
+        <input id="importBackup" type="file" accept=".json,application/json">
+      </label>
+    </div>
+
+    <div class="actions">
+      <button id="clearEverything" class="danger">🗑️ Cancella tutti i dati locali</button>
+    </div>
+
+    <div id="backupStatus" class="status"></div>
+  </div>
+
+</section>
+
+</div>
+
+<div id="internalViewer" class="internal-viewer" aria-hidden="true">
+  <div class="internal-viewer-head">
+    <div class="internal-viewer-title" id="internalViewerTitle">Canale ufficiale</div>
+    <button class="internal-viewer-close" id="internalViewerClose">✕ Chiudi</button>
+  </div>
+  <div class="internal-viewer-note" id="internalViewerNote">Il sito ufficiale viene mostrato dentro IPTV ITALIA. Alcuni operatori possono impedire l'incorporamento per DRM o sicurezza.</div>
+  <div class="internal-viewer-actions">
+    <a id="internalViewerExternal" class="btn secondary" href="#" target="_blank" rel="noopener">🌐 Apri piattaforma ufficiale</a>
+    <button id="internalViewerRetry" class="secondary">🔄 Riprova dentro l’app</button>
+  </div>
+  <iframe id="internalViewerFrame" class="internal-viewer-frame" title="Canale ufficiale" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+
+const STORAGE={
+  channels:"iptvItaliaChannels",
+  playlists:"iptvItaliaPlaylists",
+  favorites:"iptvItaliaFavorites",
+  epgUrl:"iptvItaliaEpgUrl",
+  epgXml:"iptvItaliaEpgXml",
+  lastChannel:"iptvItaliaLastChannel",
+  audienceCache:"iptvItaliaAudienceCache",
+  sorrisiCache:"iptvItaliaSorrisiCache"
+};
+
+let channels=readJSON(STORAGE.channels,[]);
+let playlists=readJSON(STORAGE.playlists,[]);
+let favorites=readJSON(STORAGE.favorites,[]);
+let epgPrograms=[];
+let currentChannel=null;
+let hls=null;
+
+const OFFICIAL_DTT_CHANNELS=[
+  {n:1,name:"Rai 1 HD",category:"Generalisti",aliases:["rai 1","rai1","rai 1 hd"]},
+  {n:2,name:"Rai 2 HD",category:"Generalisti",aliases:["rai 2","rai2","rai 2 hd"]},
+  {n:3,name:"Rai 3 HD",category:"Generalisti",aliases:["rai 3","rai3","rai 3 hd"]},
+  {n:4,name:"Retequattro",category:"Generalisti",aliases:["rete 4","rete4","retequattro"]},
+  {n:5,name:"Canale 5",category:"Generalisti",aliases:["canale 5","canale5"]},
+  {n:6,name:"Italia 1",category:"Generalisti",aliases:["italia 1","italia1"]},
+  {n:7,name:"La7",category:"Generalisti",aliases:["la7","la 7"]},
+  {n:8,name:"TV8",category:"Generalisti",aliases:["tv8","tv 8"]},
+  {n:9,name:"Nove",category:"Generalisti",aliases:["nove","discovery nove"]},
+  {n:20,name:"20 Mediaset",category:"Cinema e Serie",aliases:["20","20 mediaset"]},
+  {n:21,name:"Rai 4 HD",category:"Cinema e Serie",aliases:["rai 4","rai4","rai 4 hd"]},
+  {n:22,name:"Iris",category:"Cinema e Serie",aliases:["iris"]},
+  {n:23,name:"Rai 5",category:"Lifestyle e Documentari",aliases:["rai 5","rai5"]},
+  {n:24,name:"Rai Movie HD",category:"Cinema e Serie",aliases:["rai movie","rai movie hd"]},
+  {n:25,name:"Rai Premium HD",category:"Cinema e Serie",aliases:["rai premium","rai premium hd"]},
+  {n:26,name:"Cielo",category:"Cinema e Serie",aliases:["cielo"]},
+  {n:27,name:"Twenty Seven",category:"Cinema e Serie",aliases:["twenty seven","twentyseven","27 twenty seven"]},
+  {n:28,name:"TV2000",category:"Generalisti",aliases:["tv2000","tv 2000"]},
+  {n:29,name:"La7 Cinema",category:"Cinema e Serie",aliases:["la7 cinema","la7cinema","la7d"]},
+  {n:30,name:"La5",category:"Cinema e Serie",aliases:["la5","la 5"]},
+  {n:31,name:"Real Time",category:"Lifestyle e Documentari",aliases:["real time","discovery real time"]},
+  {n:32,name:"QVC",category:"Lifestyle e Documentari",aliases:["qvc"]},
+  {n:33,name:"Food Network",category:"Lifestyle e Documentari",aliases:["food network","discovery food network"]},
+  {n:34,name:"Cine34",category:"Cinema e Serie",aliases:["cine34","cine 34"]},
+  {n:35,name:"Focus",category:"Lifestyle e Documentari",aliases:["focus"]},
+  {n:36,name:"RTL 102.5 TV",category:"Musica",aliases:["rtl 102.5 tv","rtl 102 5 tv","rtl 102.5"]},
+  {n:37,name:"Discovery",category:"Lifestyle e Documentari",aliases:["discovery","warner bros discovery discovery"]},
+  {n:38,name:"Giallo",category:"Cinema e Serie",aliases:["giallo","discovery giallo"]},
+  {n:39,name:"Top Crime",category:"Cinema e Serie",aliases:["top crime","topcrime"]},
+  {n:40,name:"Boing",category:"Bambini",aliases:["boing"]},
+  {n:41,name:"K2",category:"Bambini",aliases:["k2","discovery k2"]},
+  {n:42,name:"Rai Gulp",category:"Bambini",aliases:["rai gulp"]},
+  {n:43,name:"Rai Yoyo",category:"Bambini",aliases:["rai yoyo","rai yo yo"]},
+  {n:44,name:"Frisbee",category:"Bambini",aliases:["frisbee","discovery frisbee"]},
+  {n:45,name:"Boing Plus",category:"Bambini",aliases:["boing plus"]},
+  {n:46,name:"Cartoonito",category:"Bambini",aliases:["cartoonito"]},
+  {n:47,name:"Super!",category:"Bambini",aliases:["super!","super"]},
+  {n:48,name:"Rai News 24 HD",category:"News",aliases:["rai news 24","rainews24","rai news 24 hd"]},
+  {n:49,name:"Mediaset Italia Due",category:"Cinema e Serie",aliases:["mediaset italia due","italia 2","italia2"]},
+  {n:50,name:"Sky TG24",category:"News",aliases:["sky tg24","skytg24"]},
+  {n:51,name:"TGCOM24",category:"News",aliases:["tgcom24","tgcom 24"]},
+  {n:52,name:"DMAX",category:"Lifestyle e Documentari",aliases:["dmax","discovery dmax"]},
+  {n:54,name:"Rai Storia HD",category:"Lifestyle e Documentari",aliases:["rai storia","rai storia hd"]},
+  {n:55,name:"Mediaset Extra",category:"Cinema e Serie",aliases:["mediaset extra"]},
+  {n:56,name:"HGTV Home & Garden",category:"Lifestyle e Documentari",aliases:["hgtv","home garden tv","hgtv home garden"]},
+  {n:57,name:"Rai Scuola HD",category:"Lifestyle e Documentari",aliases:["rai scuola","rai scuola hd"]},
+  {n:58,name:"Rai Sport HD",category:"Sport",aliases:["rai sport","rai sport hd","rai sport + hd"]},
+  {n:59,name:"MotorTrend",category:"Lifestyle e Documentari",aliases:["motortrend","discovery motortrend"]},
+  {n:60,name:"SportItalia",category:"Sport",aliases:["sportitalia","sport italia"]},
+  {n:64,name:"SuperTennis",category:"Sport",aliases:["supertennis","super tennis"]},
+  {n:66,name:"Radio 105",category:"Musica",aliases:["radio 105","105 tv"]},
+  {n:67,name:"R101 TV",category:"Musica",aliases:["r101 tv","r 101 tv","r101"]},
+  {n:69,name:"Deejay TV",category:"Musica",aliases:["deejay tv"]},
+  {n:70,name:"Radio Italia TV",category:"Musica",aliases:["radio italia tv"]}
+];
+
+const SKY_OFFICIAL_CHANNELS=[
+  {n:100,name:"Sky TG24",category:"Sky Intrattenimento",pay:true},
+  {n:108,name:"Sky Uno",category:"Sky Intrattenimento",pay:true},
+  {n:111,name:"Sky Atlantic",category:"Sky Intrattenimento",pay:true},
+  {n:112,name:"Sky Serie",category:"Sky Intrattenimento",pay:true},
+  {n:113,name:"Sky Investigation",category:"Sky Intrattenimento",pay:true},
+  {n:114,name:"Sky Collection",category:"Sky Intrattenimento",pay:true},
+  {n:115,name:"Sky Crime",category:"Sky Intrattenimento",pay:true},
+  {n:116,name:"History",category:"Sky Intrattenimento",pay:true},
+  {n:117,name:"Sky Documentaries",category:"Sky Intrattenimento",pay:true},
+  {n:118,name:"Sky Adventure",category:"Sky Intrattenimento",pay:true},
+  {n:119,name:"Sky Nature",category:"Sky Intrattenimento",pay:true},
+  {n:120,name:"Sky Arte",category:"Sky Intrattenimento",pay:true},
+  {n:200,name:"Sky Sport 24",category:"Sky Sport",pay:true},
+  {n:201,name:"Sky Sport Uno",category:"Sky Sport",pay:true},
+  {n:202,name:"Sky Sport Calcio",category:"Sky Sport",pay:true},
+  {n:203,name:"Sky Sport Tennis",category:"Sky Sport",pay:true},
+  {n:204,name:"Sky Sport Arena",category:"Sky Sport",pay:true},
+  {n:205,name:"Sky Sport Basket",category:"Sky Sport",pay:true},
+  {n:206,name:"Sky Sport Max",category:"Sky Sport",pay:true},
+  {n:207,name:"Sky Sport F1",category:"Sky Sport",pay:true},
+  {n:208,name:"Sky Sport MotoGP",category:"Sky Sport",pay:true},
+  {n:209,name:"Sky Sport Golf",category:"Sky Sport",pay:true},
+  {n:210,name:"Sky Sport Legend",category:"Sky Sport",pay:true},
+  {n:211,name:"Sky Sport Mix",category:"Sky Sport",pay:true},
+  {n:212,name:"SuperTennis",category:"Sky Sport",pay:true},
+  {n:"251–259",name:"Sky Sport eventi",category:"Sky Sport",pay:true},
+  {n:301,name:"Sky Cinema Uno",category:"Sky Cinema",pay:true},
+  {n:302,name:"Sky Cinema Stories",category:"Sky Cinema",pay:true},
+  {n:303,name:"Sky Cinema Collection",category:"Sky Cinema",pay:true},
+  {n:304,name:"Sky Cinema Family",category:"Sky Cinema",pay:true},
+  {n:305,name:"Sky Cinema Action",category:"Sky Cinema",pay:true},
+  {n:306,name:"Sky Cinema Suspense",category:"Sky Cinema",pay:true},
+  {n:307,name:"Sky Cinema Comedy",category:"Sky Cinema",pay:true},
+  {n:308,name:"Sky Cinema Romance",category:"Sky Cinema",pay:true},
+  {n:309,name:"Sky Cinema Drama",category:"Sky Cinema",pay:true},
+  {n:310,name:"Sky Cinema Uno +24",category:"Sky Cinema",pay:true,note:"Sky Q / My Sky"},
+  {n:601,name:"DeAKids",category:"Sky Kids",pay:true},
+  {n:602,name:"Nick Jr.",category:"Sky Kids",pay:true},
+  {n:603,name:"Nickelodeon",category:"Sky Kids",pay:true},
+  {n:604,name:"Disney Jr.",category:"Sky Kids",pay:true},
+  {n:605,name:"DeAJunior",category:"Sky Kids",pay:true},
+  {n:606,name:"Cartoon Network",category:"Sky Kids",pay:true},
+  {n:607,name:"Boomerang",category:"Sky Kids",pay:true}
+];
+
+const AUDITEL_OFFICIAL_JUNE_2026=[
+  ["Rai 1",1,"Rai",3673053,21.56],["Rai 2",2,"Rai",698156,4.10],["Rai 3",3,"Rai",888360,5.22],
+  ["Rai 4",21,"Rai",281672,1.65],["Rai 5",23,"Rai",84691,0.50],["Rai Movie",24,"Rai",173762,1.02],
+  ["Rai Premium",25,"Rai",171056,1.00],["Rai News 24",48,"Rai",34444,0.20],["Rai Storia",54,"Rai",26741,0.16],
+  ["Rai Scuola",57,"Rai",16529,0.10],["Rai Sport",58,"Rai",44401,0.26],["Rai Gulp",42,"Rai",29677,0.17],["Rai Yoyo",43,"Rai",68079,0.40],
+  ["Canale 5",5,"Mediaset",3701834,21.73],["Italia 1",6,"Mediaset",836981,4.91],["Rete 4",4,"Mediaset",801871,4.71],
+  ["20",20,"Mediaset",236656,1.39],["Iris",22,"Mediaset",226295,1.33],["La5",30,"Mediaset",148489,0.87],
+  ["Cine34",34,"Mediaset",209453,1.23],["Italia 2 Mediaset",49,"Mediaset",46753,0.27],["Top Crime",39,"Mediaset",147467,0.87],
+  ["Mediaset Extra",55,"Mediaset",49738,0.29],["Twentyseven",27,"Mediaset",127840,0.75],["Focus",35,"Mediaset",135737,0.80],["TGCOM24",51,"Mediaset",37286,0.22],
+  ["La7",7,"La7",1008060,5.92],["La7 Cinema",29,"La7",111816,0.66],
+  ["Nove",9,"Warner Bros. Discovery",422427,2.48],["Real Time",31,"Warner Bros. Discovery",361019,2.12],
+  ["Discovery",37,"Warner Bros. Discovery",51290,0.30],["DMAX",52,"Warner Bros. Discovery",107936,0.63],
+  ["Food Network",33,"Warner Bros. Discovery",59525,0.35],["Giallo",38,"Warner Bros. Discovery",144280,0.85],
+  ["HGTV",56,"Warner Bros. Discovery",29572,0.17],["K2",41,"Warner Bros. Discovery",37523,0.22],["Frisbee",44,"Warner Bros. Discovery",37515,0.22],
+  ["TV8",8,"Sky",377933,2.22],["Cielo",26,"Sky",128698,0.76],["Sky Uno",108,"Sky",43915,0.26],
+  ["Sky Atlantic",111,"Sky",13303,0.08],["Sky Serie",112,"Sky",14970,0.09],["Sky Investigation",113,"Sky",21021,0.12],
+  ["Sky Collection",114,"Sky",12790,0.08],["Sky Crime",115,"Sky",5075,0.03],["History HD",116,"Sky",8853,0.05],
+  ["Sky Documentaries",117,"Sky",5886,0.03],["Sky Adventure",118,"Sky",3864,0.02],["Sky Nature",119,"Sky",7041,0.04],
+  ["Sky Sport 24",200,"Sky",41586,0.24],["Sky Sport Uno",201,"Sky",24553,0.14],["Sky Sport Calcio",202,"Sky",10562,0.06],
+  ["Sky Sport Tennis",203,"Sky",6703,0.04],["Sky Sport Arena",204,"Sky",5860,0.03],["Sky Sport Basket",205,"Sky",11322,0.07],
+  ["Sky Sport Max",206,"Sky",2882,0.02],["Sky Sport F1",207,"Sky",8346,0.05],["Sky Sport MotoGP",208,"Sky",3065,0.02],["Sky Sport Golf",209,"Sky",1433,0.01],
+  ["Sky Cinema Uno",301,"Sky",39672,0.23],["Sky Cinema Stories",302,"Sky",12424,0.07],["Sky Cinema Collection",303,"Sky",14275,0.08],
+  ["Sky Cinema Family",304,"Sky",9327,0.05],["Sky Cinema Action",305,"Sky",11987,0.07],["Sky Cinema Suspense",306,"Sky",8193,0.05],
+  ["Sky Cinema Comedy",307,"Sky",14280,0.08],["Sky Cinema Romance",308,"Sky",11938,0.07],["Sky Cinema Drama",309,"Sky",6582,0.04],
+  ["Sky TG24",100,"Sky",29602,0.17],["Sky TG24 DTT",50,"Sky",24411,0.14],["DeAKids",601,"Sky",3459,0.02],
+  ["Nick Jr.",602,"Sky",1005,0.01],["Nickelodeon",603,"Sky",349,0.00],["Disney Junior",604,"Sky",1114,0.01],
+  ["DeA Junior",605,"Sky",3322,0.02],["Cartoon Network",606,"Sky",671,0.00],["Boomerang",607,"Sky",497,0.00],
+  ["Super!",47,"Altri",24955,0.15],["Sportitalia",60,"Altri",21536,0.13],["Supertennis",64,"Altri",16463,0.10],
+  ["TV2000",28,"Altri",102537,0.60],["Radio Italia TV",70,"Altri",19339,0.11],["RTL 102.5 TV",36,"Altri",10812,0.06]
+].map(x=>({name:x[0],number:x[1],group:x[2],am:x[3],share:x[4]}));
+
+function normalizeChannelKey(value){
+  return String(value||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"")
+    .replace(/\bhd\b/g,"").replace(/\+\s*hd/g,"").replace(/[^a-z0-9]+/g," ").trim().replace(/\s+/g," ");
+}
+
+function officialMetaForName(name){
+  const key=normalizeChannelKey(name);
+  if(!key)return null;
+  for(const c of OFFICIAL_DTT_CHANNELS){
+    const aliases=[c.name,...(c.aliases||[])].map(normalizeChannelKey);
+    if(aliases.includes(key))return {...c,platform:"DTT"};
+  }
+  for(const c of SKY_OFFICIAL_CHANNELS){
+    if(normalizeChannelKey(c.name)===key)return {...c,platform:"Sky"};
+  }
+  return null;
+}
+
+function officialChannelUrl(name){
+  const meta=officialMetaForName(name);
+  const canonical=normalizeChannelKey(meta?.name||name);
+
+  const rai={
+    "rai 1":"https://www.raiplay.it/dirette/rai1",
+    "rai 2":"https://www.raiplay.it/dirette/rai2",
+    "rai 3":"https://www.raiplay.it/dirette/rai3",
+    "rai 4":"https://www.raiplay.it/dirette/rai4",
+    "rai 5":"https://www.raiplay.it/dirette/rai5",
+    "rai movie":"https://www.raiplay.it/dirette/raimovie",
+    "rai premium":"https://www.raiplay.it/dirette/raipremium",
+    "rai news 24":"https://www.raiplay.it/dirette/rainews24",
+    "rai storia":"https://www.raiplay.it/dirette/raistoria",
+    "rai scuola":"https://www.raiplay.it/dirette/raiscuola",
+    "rai sport":"https://www.raiplay.it/dirette/raisport",
+    "rai gulp":"https://www.raiplay.it/dirette/raigulp",
+    "rai yoyo":"https://www.raiplay.it/dirette/raiyoyo"
+  };
+  if(rai[canonical])return rai[canonical];
+
+  const mediaset=["retequattro","rete 4","canale 5","italia 1","20 mediaset","iris","twenty seven","la5","cine34","focus","top crime","mediaset italia due","mediaset extra","tgcom24","boing","boing plus","cartoonito"];
+  if(mediaset.includes(canonical))return "https://mediasetinfinity.mediaset.it/diretta/";
+
+  if(canonical==="la7"||canonical==="la7 cinema")return "https://www.la7.it/dirette-tv";
+  if(canonical==="tv8")return "https://www.tv8.it/streaming";
+  if(canonical==="cielo")return "https://www.cielotv.it/";
+  if(canonical==="tv2000")return "https://www.tv2000.it/live/";
+  if(canonical==="sky tg24")return "https://tg24.sky.it/diretta";
+
+  if(meta?.platform==="Sky"||canonical.startsWith("sky "))return "https://www.sky.it/tv";
+
+  const wbd=["nove","real time","food network","discovery","giallo","k2","frisbee","dmax","hgtv home garden","motortrend"];
+  if(wbd.includes(canonical))return "https://www.discoveryplus.com/it";
+
+  if(canonical==="qvc")return "https://www.qvc.it/";
+  if(canonical==="rtl 102 5 tv")return "https://www.rtl.it/live/";
+  if(canonical==="radio 105")return "https://www.105.net/";
+  if(canonical==="r101 tv")return "https://www.r101.it/";
+  if(canonical==="radio italia tv")return "https://www.radioitalia.it/";
+  if(canonical==="supertennis")return "https://www.supertennis.tv/";
+  if(canonical==="sportitalia")return "https://www.sportitalia.com/";
+
+  return "";
+}
+
+function officialPlatformInfo(name){
+  const meta=officialMetaForName(name);
+  const canonical=normalizeChannelKey(meta?.name||name);
+  const rai=["rai 1","rai 2","rai 3","rai 4","rai 5","rai movie","rai premium","rai news 24","rai storia","rai scuola","rai sport","rai gulp","rai yoyo"];
+  if(rai.includes(canonical))return {name:"RaiPlay",url:"https://www.raiplay.it/dirette/",kind:"gratuita"};
+  const mediaset=["retequattro","rete 4","canale 5","italia 1","20 mediaset","iris","twenty seven","la5","cine34","focus","top crime","mediaset italia due","mediaset extra","tgcom24","boing","boing plus","cartoonito"];
+  if(mediaset.includes(canonical))return {name:"Mediaset Infinity",url:"https://mediasetinfinity.mediaset.it/diretta/",kind:"ufficiale"};
+  if(canonical==="la7"||canonical==="la7 cinema")return {name:"LA7",url:"https://www.la7.it/dirette-tv",kind:"gratuita"};
+  if(canonical==="tv8")return {name:"TV8",url:"https://www.tv8.it/streaming",kind:"gratuita"};
+  if(canonical==="cielo")return {name:"Cielo",url:"https://www.cielotv.it/streaming",kind:"gratuita"};
+  if(canonical==="tv2000")return {name:"TV2000",url:"https://www.tv2000.it/stream/",kind:"gratuita"};
+  if(canonical==="sky tg24")return {name:"Sky TG24",url:"https://tg24.sky.it/diretta",kind:"gratuita"};
+  if(meta?.platform==="Sky"||canonical.startsWith("sky "))return {name:"Sky Go / NOW",url:"https://www.sky.it/tv/sky-go",altUrl:"https://www.nowtv.it/",kind:"abbonamento"};
+  const wbd=["nove","real time","food network","discovery","giallo","k2","frisbee","dmax","hgtv home garden","motortrend"];
+  if(wbd.includes(canonical))return {name:"discovery+",url:"https://www.discoveryplus.com/it",kind:"account/offerta"};
+  if(canonical==="qvc")return {name:"QVC",url:"https://www.qvc.it/",kind:"ufficiale"};
+  if(canonical==="rtl 102 5 tv")return {name:"RTL 102.5",url:"https://www.rtl.it/live/",kind:"ufficiale"};
+  if(canonical==="radio 105")return {name:"Radio 105",url:"https://www.105.net/",kind:"ufficiale"};
+  if(canonical==="r101 tv")return {name:"R101",url:"https://www.r101.it/",kind:"ufficiale"};
+  if(canonical==="radio italia tv")return {name:"Radio Italia",url:"https://www.radioitalia.it/",kind:"ufficiale"};
+  if(canonical==="supertennis")return {name:"SuperTennis",url:"https://www.supertennis.tv/",kind:"ufficiale"};
+  if(canonical==="sportitalia")return {name:"Sportitalia",url:"https://www.sportitalia.com/",kind:"ufficiale"};
+  const u=officialChannelUrl(name);
+  return u?{name:"Sito ufficiale",url:u,kind:"ufficiale"}:null;
+}
+
+window.openOfficialExternal=encodedName=>{
+  const name=decodeURIComponent(encodedName||"");
+  const info=officialPlatformInfo(name);
+  if(!info?.url){playerStatus(`${name}: piattaforma ufficiale non configurata.`,true);return;}
+  window.open(info.url,"_blank","noopener");
+};
+
+function closeInternalViewer(){
+  const viewer=$("internalViewer"),frame=$("internalViewerFrame");
+  if(frame)frame.src="about:blank";
+  if(viewer){viewer.classList.remove("show");viewer.setAttribute("aria-hidden","true");}
+}
+
+window.openOfficialInside=encodedName=>{
+  const name=decodeURIComponent(encodedName||"");
+  const url=officialChannelUrl(name);
+  if(!url){playerStatus(`${name}: collegamento ufficiale interno non configurato.`,true);return;}
+  const viewer=$("internalViewer"),frame=$("internalViewerFrame");
+  $("internalViewerTitle").textContent=`▶️ ${name} · canale ufficiale`;
+  $("internalViewerNote").textContent="Se la pagina resta vuota o il video non parte, usa “Apri piattaforma ufficiale”: alcuni broadcaster vietano la visione dentro iframe o richiedono DRM, app, login o abbonamento.";
+  const ext=$("internalViewerExternal");
+  const platform=officialPlatformInfo(name);
+  if(ext){ext.href=platform?.url||url;ext.textContent=`🌐 Apri ${platform?.name||"piattaforma ufficiale"}`;}
+  const retry=$("internalViewerRetry");
+  if(retry)retry.onclick=()=>{frame.src="about:blank";setTimeout(()=>{frame.src=url;},80);};
+  frame.src=url;
+  viewer.classList.add("show");viewer.setAttribute("aria-hidden","false");
+};
+
+$("internalViewerClose").onclick=closeInternalViewer;
+$("internalViewer").addEventListener("click",e=>{if(e.target===$("internalViewer"))closeInternalViewer();});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("internalViewer")?.classList.contains("show"))closeInternalViewer();});
+
+function channelDisplayNumber(c){
+  const raw=c?.number;
+  if(raw!==undefined && raw!==null && String(raw).trim())return String(raw).trim();
+  const meta=officialMetaForName(c?.name||"");
+  return meta?String(meta.n):"";
+}
+
+function readJSON(key,fallback){
+  try{
+    const value=JSON.parse(localStorage.getItem(key));
+    return value??fallback;
+  }catch(e){
+    return fallback;
+  }
+}
+
+function saveState(){
+  localStorage.setItem(STORAGE.channels,JSON.stringify(channels));
+  localStorage.setItem(STORAGE.playlists,JSON.stringify(playlists));
+  localStorage.setItem(STORAGE.favorites,JSON.stringify(favorites));
+}
+
+function safeText(value){
+  return String(value??"").replace(/[&<>"']/g,ch=>({
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#039;"
+  })[ch]);
+}
+
+function uid(){
+  return "c_"+Date.now().toString(36)+"_"+Math.random().toString(36).slice(2,8);
+}
+
+function startClock(){
+  function tick(){
+    const now=new Date();
+    $("clockTime").textContent=now.toLocaleTimeString("it-IT");
+    $("clockDate").textContent=now.toLocaleDateString("it-IT",{
+      weekday:"short",
+      day:"2-digit",
+      month:"short"
+    });
+  }
+  tick();
+  setInterval(tick,1000);
+}
+startClock();
+
+document.querySelectorAll(".tab").forEach(btn=>{
+  btn.onclick=()=>{
+    document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x===btn));
+    document.querySelectorAll(".panel").forEach(p=>p.classList.toggle("active",p.id===btn.dataset.panel));
+    if(btn.dataset.panel==="epg"){
+      if(epgPrograms.length){populateScheduleChannels();renderDaySchedule();renderWeekSchedule()}
+    }
+    if(btn.dataset.panel==="ascolti"){
+      renderAudienceDayButtons();
+    }
+  };
+});
+
+function playerStatus(text,error=false){
+  $("playerStatus").textContent=text;
+  $("playerStatus").style.color=error?"#ff7b7b":"";
+}
+
+function stopPlayer(){
+  if(hls){
+    hls.destroy();
+    hls=null;
+  }
+  const video=$("video");
+  video.pause();
+  video.removeAttribute("src");
+  video.load();
+}
+
+function playStream(url,title="Flusso diretto",group=""){
+  if(!url){
+    playerStatus("URL non valido.",true);
+    return;
+  }
+
+  stopPlayer();
+
+  currentChannel={
+    ...(currentChannel||{}),
+    id:currentChannel?.id||"",
+    name:title,
+    url,
+    group
+  };
+
+  const num=channelDisplayNumber(currentChannel);
+  $("currentTitle").textContent=(num?`N. ${num} · `:"")+title;
+  $("currentGroup").textContent=(group||"Flusso")+(num?` • numero TV ${num}`:"");
+  playerStatus("Caricamento stream…");
+
+  const video=$("video");
+
+  if(video.canPlayType("application/vnd.apple.mpegurl")){
+    video.src=url;
+    video.play().catch(()=>{});
+  }else if(window.Hls && Hls.isSupported()){
+    hls=new Hls({
+      enableWorker:true,
+      lowLatencyMode:true
+    });
+
+    hls.loadSource(url);
+    hls.attachMedia(video);
+
+    hls.on(Hls.Events.MANIFEST_PARSED,()=>{
+      video.play().catch(()=>{});
+      playerStatus("Riproduzione pronta.");
+    });
+
+    hls.on(Hls.Events.ERROR,(event,data)=>{
+      if(data.fatal){
+        playerStatus("Il flusso non può essere riprodotto nel browser. Potrebbe richiedere DRM, CORS o un formato non supportato.",true);
+      }
+    });
+  }else{
+    video.src=url;
+    video.play().catch(()=>{
+      playerStatus("Formato non supportato dal browser.",true);
+    });
+  }
+}
+
+$("directPlay").onclick=()=>{
+  playStream($("directUrl").value.trim(),"Flusso diretto","URL manuale");
+};
+
+function parseAttrs(line){
+  const attrs={};
+  const regex=/([\w-]+)="([^"]*)"/g;
+  let m;
+  while((m=regex.exec(line))){
+    attrs[m[1]]=m[2];
+  }
+  return attrs;
+}
+
+function parseM3U(text,sourceName="Playlist"){
+  const lines=text.replace(/\r/g,"").split("\n").map(x=>x.trim());
+  const found=[];
+
+  for(let i=0;i<lines.length;i++){
+    const line=lines[i];
+
+    if(!line.startsWith("#EXTINF"))continue;
+
+    const attrs=parseAttrs(line);
+    const comma=line.indexOf(",");
+    const name=(comma>=0?line.slice(comma+1):attrs["tvg-name"]||"Canale").trim();
+
+    let url="";
+    for(let j=i+1;j<lines.length;j++){
+      if(!lines[j] || lines[j].startsWith("#"))continue;
+      url=lines[j];
+      i=j;
+      break;
+    }
+
+    if(!url)continue;
+
+    found.push({
+      id:uid(),
+      name,
+      url,
+      logo:attrs["tvg-logo"]||"",
+      group:attrs["group-title"]||sourceName,
+      tvgId:attrs["tvg-id"]||"",
+      number:attrs["tvg-chno"]||attrs["channel-number"]||attrs["tvg-num"]||attrs["lcn"]||"",
+      source:sourceName,
+      personal:true
+    });
+  }
+
+  return found;
+}
+
+function mergeChannels(newChannels){
+  const existing=new Set(channels.map(c=>c.url+"|"+c.name));
+  let added=0;
+
+  for(const channel of newChannels){
+    const key=channel.url+"|"+channel.name;
+    if(existing.has(key))continue;
+    existing.add(key);
+    channels.push(channel);
+    added++;
+  }
+
+  saveState();
+  renderAll();
+  return added;
+}
+
+async function fetchText(url){
+  const res=await fetch(url,{cache:"no-store"});
+  if(!res.ok)throw new Error("Download non riuscito");
+  return await res.text();
+}
+
+$("addPlaylistUrl").onclick=async()=>{
+  const url=$("playlistUrl").value.trim();
+  const name=$("playlistName").value.trim()||"Playlist";
+
+  if(!url)return;
+
+  $("listStatus").textContent="Caricamento playlist…";
+
+  try{
+    const text=await fetchText(url);
+    const parsed=parseM3U(text,name);
+    const added=mergeChannels(parsed);
+
+    const existing=playlists.find(x=>x.url===url);
+
+    if(existing){
+      existing.name=name;
+    }else{
+      playlists.push({
+        id:uid(),
+        name,
+        url,
+        updatedAt:new Date().toISOString()
+      });
+    }
+
+    saveState();
+    renderSavedPlaylists();
+
+    $("listStatus").textContent=`Playlist caricata: ${added} nuovi canali.`;
+  }catch(e){
+    $("listStatus").textContent="Impossibile caricare la playlist. Il server potrebbe bloccare richieste CORS.";
+  }
+};
+
+$("importPlaylistText").onclick=()=>{
+  const text=$("playlistText").value.trim();
+  if(!text)return;
+  const added=mergeChannels(parseM3U(text,"Playlist incollata"));
+  $("listStatus").textContent=`Importati ${added} nuovi canali.`;
+};
+
+$("m3uFile").onchange=async e=>{
+  const file=e.target.files?.[0];
+  if(!file)return;
+  const text=await file.text();
+  const added=mergeChannels(parseM3U(text,file.name));
+  $("listStatus").textContent=`Importati ${added} nuovi canali da ${file.name}.`;
+  e.target.value="";
+};
+
+$("addManual").onclick=()=>{
+  const name=$("manualName").value.trim();
+  const url=$("manualUrl").value.trim();
+
+  if(!name || !url){
+    $("listStatus").textContent="Inserisci almeno nome e URL.";
+    return;
+  }
+
+  channels.push({
+    id:uid(),
+    name,
+    url,
+    group:$("manualGroup").value.trim()||"Manuale",
+    logo:$("manualLogo").value.trim(),
+    number:$("manualNumber").value.trim(),
+    tvgId:"",
+    source:"Manuale",
+    personal:true
+  });
+
+  saveState();
+  renderAll();
+
+  ["manualName","manualNumber","manualUrl","manualGroup","manualLogo"].forEach(id=>$(id).value="");
+};
+
+$("clearChannels").onclick=()=>{
+  if(!confirm("Cancellare tutti i canali personali?"))return;
+  channels=[];
+  favorites=[];
+  saveState();
+  renderAll();
+};
+
+async function refreshSavedPlaylists(){
+  if(!playlists.length){
+    $("listStatus").textContent="Nessuna playlist URL salvata.";
+    return;
+  }
+
+  $("listStatus").textContent="Aggiornamento playlist…";
+
+  let newChannels=[];
+  let errors=0;
+
+  for(const p of playlists){
+    try{
+      const text=await fetchText(p.url);
+      const parsed=parseM3U(text,p.name);
+
+      newChannels=newChannels.concat(parsed);
+
+      p.updatedAt=new Date().toISOString();
+    }catch(e){
+      errors++;
+    }
+  }
+
+  const urls=new Set(playlists.map(p=>p.url));
+  channels=channels.filter(c=>c.source==="Manuale" || !playlists.some(p=>p.name===c.source));
+
+  mergeChannels(newChannels);
+  saveState();
+  renderSavedPlaylists();
+
+  $("listStatus").textContent=
+    `Aggiornamento completato. ${newChannels.length} canali letti${errors?`, ${errors} playlist non raggiungibili`:""}.`;
+}
+
+$("refreshLists").onclick=refreshSavedPlaylists;
+$("refreshPlaylistUrl").onclick=refreshSavedPlaylists;
+
+function renderSavedPlaylists(){
+  const box=$("savedPlaylists");
+
+  if(!playlists.length){
+    box.innerHTML='<div class="note">Nessuna playlist URL salvata.</div>';
+    return;
+  }
+
+  box.innerHTML=playlists.map(p=>`
+    <div class="channel">
+      <div class="logo logo-fallback">📋</div>
+      <div>
+        <div class="channel-name">${safeText(p.name)}</div>
+        <div class="channel-group">${safeText(p.url)}</div>
+      </div>
+      <div class="channel-actions">
+        <button class="small-btn secondary" onclick="removePlaylist('${p.id}')">🗑️</button>
+      </div>
+    </div>
+  `).join("");
+}
+
+window.removePlaylist=id=>{
+  const p=playlists.find(x=>x.id===id);
+  if(!p)return;
+
+  if(!confirm(`Rimuovere la playlist "${p.name}"?`))return;
+
+  playlists=playlists.filter(x=>x.id!==id);
+  channels=channels.filter(c=>c.source!==p.name);
+  saveState();
+  renderAll();
+  renderSavedPlaylists();
+};
+
+function filteredChannels(){
+  const query=$("searchChannels").value.trim().toLowerCase();
+  const group=$("groupFilter").value;
+  const sort=$("channelSort")?.value||"number";
+
+  const list=channels.filter(c=>{
+    const num=channelDisplayNumber(c);
+    const matchText=
+      !query ||
+      c.name.toLowerCase().includes(query) ||
+      (c.group||"").toLowerCase().includes(query) ||
+      String(num).includes(query);
+
+    const matchGroup=!group || c.group===group;
+    return matchText && matchGroup;
+  });
+
+  return list.sort((a,b)=>{
+    if(sort==="name")return a.name.localeCompare(b.name,"it");
+    if(sort==="group")return (a.group||"").localeCompare(b.group||"","it")||a.name.localeCompare(b.name,"it");
+    const an=Number(String(channelDisplayNumber(a)).replace(/\D/g,""))||99999;
+    const bn=Number(String(channelDisplayNumber(b)).replace(/\D/g,""))||99999;
+    return an-bn||a.name.localeCompare(b.name,"it");
+  });
+}
+
+function channelHtml(c){
+  const fav=favorites.includes(c.id);
+  const officialUrl=officialChannelUrl(c.name);
+  const encName=encodeURIComponent(c.name);
+
+  return `
+    <div class="channel">
+      ${
+        c.logo
+        ? `<img class="logo" src="${safeText(c.logo)}" alt="" onerror="this.outerHTML='<div class=&quot;logo logo-fallback&quot;>📺</div>'">`
+        : '<div class="logo logo-fallback">📺</div>'
+      }
+
+      <div>
+        <div class="channel-name">${channelDisplayNumber(c)?`<span class="lcn-badge">${safeText(channelDisplayNumber(c))}</span>`:""}${safeText(c.name)}</div>
+        <div class="channel-group">${safeText(c.group||"Senza categoria")}${officialMetaForName(c.name)?' • numero ufficiale riconosciuto':(c.number?' • numero playlist':'')}</div>
+        <div class="channel-source-actions">
+          ${officialUrl?`<button class="channel-source-btn watch" onclick="event.stopPropagation();openOfficialInside('${encName}')">▶️ Guarda nell’app</button>`:""}
+          ${officialPlatformInfo(c.name)?`<button class="channel-source-btn external" onclick="event.stopPropagation();openOfficialExternal('${encName}')">🌐 Piattaforma ufficiale</button>`:""}
+          <button class="channel-source-btn inside" onclick="event.stopPropagation();showProgramsInline('${safeText(c.id)}','${encName}')">📅 Programmi nell’app</button>
+          <button class="channel-source-btn audience" onclick="event.stopPropagation();showAudienceForChannel('${encName}')">📊 Ascolti programmi</button>
+        </div>
+        <div class="source-mini-note">TV: prova interna + piattaforma ufficiale esterna come riserva · Programmi: TV Sorrisi e Canzoni · Ascolti: dati Auditel riportati nelle rassegne disponibili.</div>
+        <div class="internal-programs" data-inline-programs-for="${safeText(c.id)}"></div>
+      </div>
+
+      <div class="channel-actions">
+        <button class="small-btn" onclick="openChannel('${c.id}')">▶️</button>
+        <button class="small-btn ${fav?"favorite":"secondary"}" onclick="toggleFavorite('${c.id}')">${fav?"★":"☆"}</button>
+      </div>
+    </div>
+  `;
+}
+
+function renderChannels(){
+  const list=filteredChannels();
+  $("channelCounter").textContent=`${channels.length} canali`;
+
+  $("channelList").innerHTML=
+    list.length
+    ? list.map(channelHtml).join("")
+    : '<div class="note">Nessun canale trovato.</div>';
+
+  const groups=[...new Set(channels.map(c=>c.group||"Senza categoria"))].sort((a,b)=>a.localeCompare(b,"it"));
+
+  const selected=$("groupFilter").value;
+
+  $("groupFilter").innerHTML=
+    '<option value="">Tutte le categorie</option>'+
+    groups.map(g=>`<option value="${safeText(g)}">${safeText(g)}</option>`).join("");
+
+  if(groups.includes(selected)){
+    $("groupFilter").value=selected;
+  }
+}
+
+function renderFavorites(){
+  const list=channels.filter(c=>favorites.includes(c.id));
+  $("favoriteList").innerHTML=
+    list.length
+    ? list.map(channelHtml).join("")
+    : '<div class="note">Non hai ancora aggiunto preferiti.</div>';
+}
+
+function renderAll(){
+  renderChannels();
+  renderFavorites();
+}
+
+$("searchChannels").oninput=renderChannels;
+$("groupFilter").onchange=renderChannels;
+$("channelSort").onchange=renderChannels;
+
+window.openChannel=id=>{
+  const c=channels.find(x=>x.id===id);
+  if(!c)return;
+
+  currentChannel=c;
+  localStorage.setItem(STORAGE.lastChannel,id);
+
+  playStream(c.url,c.name,c.group||"");
+
+  setTimeout(renderCurrentEpg,150);
+};
+
+window.toggleFavorite=id=>{
+  if(favorites.includes(id)){
+    favorites=favorites.filter(x=>x!==id);
+  }else{
+    favorites.push(id);
+  }
+  saveState();
+  renderAll();
+};
+
+function xmlDateToDate(value){
+  if(!value)return null;
+
+  const m=value.match(/^(\d{4})(\d{2})(\d{2})(\d{2})(\d{2})(\d{2})?\s*([+-]\d{4})?/);
+
+  if(!m)return null;
+
+  const iso=`${m[1]}-${m[2]}-${m[3]}T${m[4]}:${m[5]}:${m[6]||"00"}`;
+
+  if(!m[7]){
+    return new Date(iso);
+  }
+
+  const tz=m[7];
+  const offset=`${tz.slice(0,3)}:${tz.slice(3)}`;
+
+  return new Date(iso+offset);
+}
+
+function parseXmltv(text){
+  const parser=new DOMParser();
+  const xml=parser.parseFromString(text,"application/xml");
+
+  const parserError=xml.querySelector("parsererror");
+  if(parserError)throw new Error("XMLTV non valido");
+
+  const channelNames={};
+
+  xml.querySelectorAll("channel").forEach(ch=>{
+    const id=ch.getAttribute("id")||"";
+    const name=ch.querySelector("display-name")?.textContent?.trim()||id;
+    channelNames[id]=name;
+  });
+
+  const programs=[];
+
+  xml.querySelectorAll("programme").forEach(p=>{
+    const channel=p.getAttribute("channel")||"";
+    const start=xmlDateToDate(p.getAttribute("start"));
+    const stop=xmlDateToDate(p.getAttribute("stop"));
+
+    if(!start || !stop)return;
+
+    programs.push({
+      channel,
+      channelName:channelNames[channel]||channel,
+      start:start.getTime(),
+      stop:stop.getTime(),
+      title:p.querySelector("title")?.textContent?.trim()||"Programma",
+      desc:p.querySelector("desc")?.textContent?.trim()||""
+    });
+  });
+
+  epgPrograms=programs;
+  try{
+    localStorage.setItem(STORAGE.epgXml,text);
+  }catch(_){
+    // Le guide Italia molto grandi possono superare la quota del browser.
+  }
+
+  $("epgStatus").textContent=`EPG caricata: ${programs.length} programmi.`;
+
+  populateScheduleChannels();
+  renderCurrentEpg();
+  renderDaySchedule();
+  renderWeekSchedule();
+}
+
+async function loadEpgFromUrl(){
+  const url=$("epgUrl").value.trim();
+
+  if(!url){
+    $("epgStatus").textContent="Inserisci un URL XMLTV.";
+    return;
+  }
+
+  $("epgStatus").textContent="Caricamento EPG…";
+
+  try{
+    const text=await fetchText(url);
+    localStorage.setItem(STORAGE.epgUrl,url);
+    parseXmltv(text);
+  }catch(e){
+    $("epgStatus").textContent="Impossibile caricare l'EPG. Il server potrebbe bloccare richieste CORS.";
+  }
+}
+
+$("loadEpg").onclick=loadEpgFromUrl;
+$("refreshEpgTop").onclick=loadEpgFromUrl;
+
+$("epgFile").onchange=async e=>{
+  const file=e.target.files?.[0];
+  if(!file)return;
+  try{
+    parseXmltv(await file.text());
+  }catch(err){
+    $("epgStatus").textContent="File XMLTV non valido.";
+  }
+  e.target.value="";
+};
+
+function normalizeName(value){
+  return String(value||"")
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g,"")
+    .replace(/[^a-z0-9]/g,"");
+}
+
+function renderCurrentEpg(){
+  if(!currentChannel){
+    $("currentEpg").innerHTML='<div class="epg-row">Seleziona un canale.</div>';
+    return;
+  }
+
+  if(!epgPrograms.length){
+    $("currentEpg").innerHTML='<div class="epg-row">EPG non caricata.</div>';
+    return;
+  }
+
+  const id=normalizeName(currentChannel.tvgId);
+  const name=normalizeName(currentChannel.name);
+
+  const matches=epgPrograms.filter(p=>{
+    const pid=normalizeName(p.channel);
+    const pname=normalizeName(p.channelName);
+    return (id && pid===id) || pname===name || pid===name || pname.includes(name) || name.includes(pname);
+  }).sort((a,b)=>a.start-b.start);
+
+  const now=Date.now();
+  const current=matches.find(p=>p.start<=now && p.stop>now);
+  const next=matches.find(p=>p.start>now);
+
+  const rows=[];
+
+  if(current){
+    rows.push(`
+      <div class="epg-row">
+        <div class="epg-time">ADESSO · ${new Date(current.start).toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit"})}–${new Date(current.stop).toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit"})}</div>
+        <div class="epg-title">${safeText(current.title)}</div>
+        ${current.desc?`<div class="note">${safeText(current.desc)}</div>`:""}
+      </div>
+    `);
+  }
+
+  if(next){
+    rows.push(`
+      <div class="epg-row">
+        <div class="epg-time">DOPO · ${new Date(next.start).toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit"})}</div>
+        <div class="epg-title">${safeText(next.title)}</div>
+        ${next.desc?`<div class="note">${safeText(next.desc)}</div>`:""}
+      </div>
+    `);
+  }
+
+  $("currentEpg").innerHTML=
+    rows.length
+    ? rows.join("")
+    : '<div class="epg-row">Nessun programma EPG associato a questo canale.</div>';
+
+  if($("scheduleChannel")?.value==="__current__"){
+    renderDaySchedule();
+    renderWeekSchedule();
+  }
+}
+
+
+const ITALY_EPG_SOURCES=[
+  "https://tvit.leicaflorianrobert.dev/epg/list.xml",
+  "https://iptv-epg.org/files/epg-it.xml"
+];
+
+function dateKeyLocal(date){
+  const y=date.getFullYear();
+  const m=String(date.getMonth()+1).padStart(2,"0");
+  const d=String(date.getDate()).padStart(2,"0");
+  return `${y}-${m}-${d}`;
+}
+
+function dateFromKey(value){
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(value||""))return new Date();
+  const [y,m,d]=value.split("-").map(Number);
+  return new Date(y,m-1,d,12,0,0,0);
+}
+
+function addDays(date,days){
+  const d=new Date(date);
+  d.setDate(d.getDate()+days);
+  return d;
+}
+
+async function loadItalianEpg(preferred=0){
+  const order=preferred===1?[ITALY_EPG_SOURCES[1],ITALY_EPG_SOURCES[0]]:ITALY_EPG_SOURCES;
+  $("epgStatus").textContent="Caricamento guida TV Italia…";
+
+  let lastError=null;
+  for(const url of order){
+    try{
+      const text=await fetchText(url);
+      $("epgUrl").value=url;
+      localStorage.setItem(STORAGE.epgUrl,url);
+      parseXmltv(text);
+      $("epgStatus").textContent=`Guida Italia aggiornata: ${epgPrograms.length} programmi.`;
+      return true;
+    }catch(e){
+      lastError=e;
+    }
+  }
+
+  $("epgStatus").textContent="Guida Italia non raggiungibile. Puoi usare un altro URL XMLTV o importare un file.";
+  return false;
+}
+
+$("autoEpgItalia").onclick=()=>loadItalianEpg(0);
+$("useTvitEpg").onclick=()=>loadItalianEpg(1);
+
+function populateScheduleChannels(){
+  const select=$("scheduleChannel");
+  if(!select)return;
+  const previous=select.value||"__current__";
+  const map=new Map();
+  for(const p of epgPrograms){
+    if(!map.has(p.channel))map.set(p.channel,p.channelName||p.channel);
+  }
+  const list=[...map.entries()].sort((a,b)=>a[1].localeCompare(b[1],"it"));
+  select.innerHTML='<option value="__current__">📺 Canale in riproduzione</option>'+list.map(([id,name])=>{
+    const meta=officialMetaForName(name);
+    const prefix=meta?`N. ${meta.n} · `:"";
+    return `<option value="${safeText(id)}">${safeText(prefix+name)}</option>`;
+  }).join("");
+  if([...select.options].some(o=>o.value===previous))select.value=previous;
+}
+
+function programsForScheduleSelection(){
+  const select=$("scheduleChannel");
+  if(!select || !epgPrograms.length)return [];
+  const value=select.value;
+
+  if(value!=="__current__"){
+    return epgPrograms.filter(p=>p.channel===value).sort((a,b)=>a.start-b.start);
+  }
+
+  if(!currentChannel)return [];
+  const id=normalizeName(currentChannel.tvgId);
+  const name=normalizeName(currentChannel.name);
+  return epgPrograms.filter(p=>{
+    const pid=normalizeName(p.channel);
+    const pname=normalizeName(p.channelName);
+    return (id&&pid===id) || pname===name || pid===name || pname.includes(name) || name.includes(pname);
+  }).sort((a,b)=>a.start-b.start);
+}
+
+function renderDaySchedule(){
+  const box=$("daySchedule");
+  const summary=$("scheduleSummary");
+  if(!box||!summary)return;
+
+  if(!epgPrograms.length){
+    summary.textContent="EPG non caricata.";
+    box.innerHTML='<div class="epg-row">Premi “Carica guida Italia automatica”.</div>';
+    return;
+  }
+
+  const date=dateFromKey($("scheduleDate").value||dateKeyLocal(new Date()));
+  const key=dateKeyLocal(date);
+  const programs=programsForScheduleSelection().filter(p=>dateKeyLocal(new Date(p.start))===key);
+
+  if(!programs.length){
+    summary.textContent=`Nessun programma trovato per ${date.toLocaleDateString("it-IT",{weekday:"long",day:"numeric",month:"long"})}.`;
+    box.innerHTML='<div class="epg-row">La guida caricata potrebbe non contenere questo giorno o il canale non è associato.</div>';
+    return;
+  }
+
+  summary.textContent=`${programs.length} programmi · ${date.toLocaleDateString("it-IT",{weekday:"long",day:"numeric",month:"long",year:"numeric"})}`;
+  const now=Date.now();
+  box.innerHTML=programs.map(p=>{
+    const live=p.start<=now&&p.stop>now;
+    const start=new Date(p.start).toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit"});
+    const stop=new Date(p.stop).toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit"});
+    return `<div class="epg-row">
+      <div class="epg-time">${live?'<span class="badge-live">IN ONDA</span>':''}${start}–${stop}</div>
+      <div class="epg-title">${safeText(p.title)}</div>
+      ${p.desc?`<div class="note">${safeText(p.desc)}</div>`:""}
+    </div>`;
+  }).join("");
+}
+
+function renderWeekSchedule(){
+  const box=$("weekSchedule");
+  if(!box)return;
+  if(!epgPrograms.length){
+    box.textContent="Carica una guida EPG e scegli un canale.";
+    return;
+  }
+
+  const base=dateFromKey($("scheduleDate").value||dateKeyLocal(new Date()));
+  const source=programsForScheduleSelection();
+  if(!source.length){
+    box.textContent="Seleziona un canale con programmazione disponibile.";
+    return;
+  }
+
+  const days=[];
+  for(let i=0;i<7;i++){
+    const d=addDays(base,i);
+    const key=dateKeyLocal(d);
+    const ps=source.filter(p=>dateKeyLocal(new Date(p.start))===key);
+    days.push({d,key,ps});
+  }
+
+  box.innerHTML=days.map(({d,key,ps})=>{
+    const preview=ps.slice(0,6).map(p=>{
+      const t=new Date(p.start).toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit"});
+      return `<div><b>${t}</b> · ${safeText(p.title)}</div>`;
+    }).join("");
+    return `<button class="schedule-day" data-open-schedule="${key}" style="text-align:left;color:inherit;width:100%">
+      <h3>${d.toLocaleDateString("it-IT",{weekday:"long",day:"numeric",month:"long"})}</h3>
+      <div class="note">${ps.length?`${ps.length} programmi`:`Nessun dato nella guida`}</div>
+      ${preview?`<div class="schedule-mini" style="margin-top:7px">${preview}</div>`:""}
+    </button>`;
+  }).join("");
+
+  box.querySelectorAll("[data-open-schedule]").forEach(btn=>btn.onclick=()=>{
+    $("scheduleDate").value=btn.dataset.openSchedule;
+    renderDaySchedule();
+    document.getElementById("daySchedule")?.scrollIntoView({behavior:"smooth",block:"start"});
+  });
+}
+
+$("showSchedule").onclick=()=>{renderDaySchedule();renderWeekSchedule()};
+$("scheduleChannel").onchange=()=>{renderDaySchedule();renderWeekSchedule()};
+$("scheduleDate").onchange=()=>{renderDaySchedule();renderWeekSchedule()};
+
+document.querySelectorAll("[data-schedule-shift]").forEach(btn=>btn.onclick=()=>{
+  const date=addDays(new Date(),Number(btn.dataset.scheduleShift));
+  $("scheduleDate").value=dateKeyLocal(date);
+  renderDaySchedule();
+  renderWeekSchedule();
+});
+
+
+
+// ===== TV Sorrisi e Canzoni: guida canale per canale =====
+const SORRISI_GUIDE_BASE="https://www.sorrisi.com/guidatv/canali-tv/";
+const SORRISI_SLUGS={
+  "rai 1":"rai-1","rai 1 hd":"rai-1","rai 2":"rai-2","rai 2 hd":"rai-2","rai 3":"rai-3","rai 3 tgr":"rai-3",
+  "rete 4":"rete-4","rete4":"rete-4","canale 5":"canale-5","italia 1":"italia-1","la7":"la-7","la 7":"la-7",
+  "tv8":"tv-8","tv 8":"tv-8","nove":"nove","20 mediaset":"canale-20","20":"canale-20","rai 4 hd":"rai-4","rai 4":"rai-4",
+  "iris":"iris","rai 5":"rai-5","rai movie hd":"rai-movie","rai movie":"rai-movie","rai premium hd":"rai-premium","rai premium":"rai-premium",
+  "cielo":"cielo","twenty seven":"twenty-seven","tv2000":"tv-2000","tv 2000":"tv-2000","la7 cinema":"la7-cinema","la5":"la-5","la 5":"la-5",
+  "real time":"real-time","food network":"food-network","cine34":"cine34","focus":"focus","discovery":"warnertv","warner tv":"warnertv",
+  "giallo":"giallo","top crime":"top-crime","rai gulp":"rai-gulp","rai yoyo":"rai-yoyo","rai news 24 hd":"rai-news-24","rai news 24":"rai-news-24",
+  "mediaset italia due":"italia-2","italia 2":"italia-2","dmax":"d-max","rai storia hd":"rai-storia","rai storia":"rai-storia",
+  "mediaset extra":"mediaset-extra","rai sport hd":"rai-sport","rai sport":"rai-sport","supertennis":"supertennis","sky tg24":"sky-tg24",
+  "sky uno":"sky-uno","sky atlantic":"sky-atlantic","sky serie":"sky-serie","sky investigation":"sky-investigation","sky crime":"sky-crime",
+  "sky documentaries":"sky-documentaries","sky nature":"sky-nature","sky arte":"sky-arte","sky sport 24":"sky-sport-24","sky sport uno":"sky-sport-uno",
+  "sky sport calcio":"sky-sport-calcio","sky sport tennis":"sky-sport-tennis","sky sport arena":"sky-sport-arena","sky sport basket":"sky-sport-basket",
+  "sky sport f1":"sky-sport-f1","sky sport motogp":"sky-sport-motogp","sky cinema uno":"sky-cinema-uno","sky cinema family":"sky-cinema-family",
+  "sky cinema action":"sky-cinema-action","sky cinema suspense":"sky-cinema-suspense","sky cinema comedy":"sky-cinema-comedy","sky cinema romance":"sky-cinema-romance"
+};
+function sorrisiSlugForChannel(name){
+  const raw=normalizeChannelKey(name);
+  const key=raw.replace(/\bhd\b/g,"").replace(/\s+/g," ").trim();
+  return SORRISI_SLUGS[raw]||SORRISI_SLUGS[key]||normalizeSlugWord(String(name||"").replace(/\bHD\b/gi,"").replace(/\+/g," plus "));
+}
+function sorrisiDateParam(date){return `${String(date.getDate()).padStart(2,"0")}-${String(date.getMonth()+1).padStart(2,"0")}-${date.getFullYear()}`;}
+function sorrisiOriginalUrl(name,date=new Date()){
+  const slug=sorrisiSlugForChannel(name),d=sorrisiDateParam(date);
+  return `${SORRISI_GUIDE_BASE}${encodeURIComponent(slug)}/?first-date=${d}&last-date=${d}`;
+}
+function sorrisiReaderUrl(name,date){return `https://r.jina.ai/${sorrisiOriginalUrl(name,date)}`;}
+function parseSorrisiGuide(markdown){
+  const lines=String(markdown||"").split(/\r?\n/).map(x=>x.trim()).filter(Boolean),out=[];
+  for(let i=0;i<lines.length;i++){
+    const line=lines[i].replace(/^[-*]\s*/,"").trim();
+    const tm=line.match(/(?:^|\s)(\d{2}:\d{2})\s+(.+)$/); if(!tm)continue;
+    const time=tm[1]; let genre=tm[2].replace(/^Prima serata su\s+.+?\s+/i,"").trim(),title="";
+    for(let j=i+1;j<Math.min(i+7,lines.length);j++){
+      const h=lines[j].match(/^#{2,4}\s+(.+)/); if(h){title=h[1].trim();break;}
+      if(/^\d{2}:\d{2}\s+/.test(lines[j]))break;
+    }
+    if(title&&!out.some(x=>x.time===time&&x.title===title))out.push({time,genre,title});
+  }
+  return out.slice(0,80);
+}
+function fillSorrisiChannels(){
+  const select=$("sorrisiChannel");if(!select)return;const seen=new Set(),rows=[];
+  allGuideCatalog().forEach(c=>{const k=normalizeChannelKey(c.name);if(!seen.has(k)){seen.add(k);rows.push(c)}});
+  rows.sort((a,b)=>(Number(a.n)||9999)-(Number(b.n)||9999));
+  select.innerHTML=rows.map(c=>`<option value="${safeText(c.name)}">${safeText(c.n)} · ${safeText(c.name)}${c.pay?" · Sky":""}</option>`).join("");
+}
+function sorrisiCache(){return readJSON(STORAGE.sorrisiCache,{});}
+function sorrisiCacheKey(name,date){return `${dateKeyLocal(date)}|${normalizeChannelKey(name)}`;}
+function saveSorrisiCache(name,date,programs){
+  const cache=sorrisiCache(),key=sorrisiCacheKey(name,date);cache[key]={name,date:dateKeyLocal(date),programs,fetchedAt:new Date().toISOString(),source:sorrisiOriginalUrl(name,date)};
+  const keys=Object.keys(cache).slice(-180),trimmed={};keys.forEach(k=>trimmed[k]=cache[k]);localStorage.setItem(STORAGE.sorrisiCache,JSON.stringify(trimmed));
+}
+function renderSorrisiPrograms(name,date,programs){
+  const box=$("sorrisiResults");if(!box)return;const d=date.toLocaleDateString("it-IT",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+  if(!programs.length){box.innerHTML=`<div class="epg-row">Nessun programma estratto automaticamente per <b>${safeText(name)}</b> (${safeText(d)}). Apri la pagina originale Sorrisi.</div>`;return;}
+  box.innerHTML=`<div class="epg-row"><b>${safeText(name)} · ${safeText(d)}</b><div class="note">Fonte: TV Sorrisi e Canzoni · aggiornamento dentro l’app</div></div>`+programs.map(p=>`<div class="sorrisi-program"><div class="sorrisi-time">${safeText(p.time)}</div><div><div class="sorrisi-title">${safeText(p.title)}</div><div class="sorrisi-genre">${safeText(p.genre)}</div></div></div>`).join("");
+}
+async function fetchSorrisiPrograms(name,date){
+  const res=await fetch(sorrisiReaderUrl(name,date),{cache:"no-store"});if(!res.ok)throw Error("Guida non raggiungibile");const text=await res.text();const programs=parseSorrisiGuide(text);if(!programs.length)throw Error("Nessun programma estratto");saveSorrisiCache(name,date,programs);return programs;
+}
+
+window.showProgramsInline=async(channelId,encodedName)=>{
+  const name=decodeURIComponent(encodedName||"");
+  const boxes=[...document.querySelectorAll(`[data-inline-programs-for="${CSS.escape(channelId)}"]`)];
+  if(!boxes.length)return;
+  const wasOpen=boxes.some(b=>b.classList.contains("show"));
+  if(wasOpen){boxes.forEach(b=>{b.classList.remove("show");b.innerHTML="";});return;}
+  boxes.forEach(b=>{b.classList.add("show");b.innerHTML=`<div class="note">🔄 Aggiorno i programmi di ${safeText(name)}…</div>`;});
+  const date=new Date();
+  const key=sorrisiCacheKey(name,date),cached=sorrisiCache()[key];
+  let programs=cached?.programs||[];
+  try{programs=await fetchSorrisiPrograms(name,date);}catch(e){}
+  const html=programs.length
+    ? `<div class="note"><b>${safeText(name)} · oggi</b> · Fonte TV Sorrisi e Canzoni</div>`+programs.slice(0,10).map(p=>`<div class="internal-program-row"><div class="internal-program-time">${safeText(p.time)}</div><div class="internal-program-title">${safeText(p.title)}</div></div>`).join("")+`<div class="internal-program-actions"><button class="secondary" onclick="showProgramsForChannel('${encodeURIComponent(name)}')">📅 Programmazione completa nell’app</button><button class="secondary" onclick="showProgramsTomorrowInline('${safeText(channelId)}','${encodeURIComponent(name)}')">Domani ➜</button></div>`
+    : `<div class="note">Programmazione non disponibile automaticamente in questo momento. Riprova con Aggiorna nella sezione Programmi.</div><div class="internal-program-actions"><button class="secondary" onclick="showProgramsForChannel('${encodeURIComponent(name)}')">📅 Apri Programmi nell’app</button></div>`;
+  boxes.forEach(b=>b.innerHTML=html);
+};
+
+window.showProgramsTomorrowInline=async(channelId,encodedName)=>{
+  const name=decodeURIComponent(encodedName||"");
+  const boxes=[...document.querySelectorAll(`[data-inline-programs-for="${CSS.escape(channelId)}"]`)];
+  const date=addDays(new Date(),1);
+  boxes.forEach(b=>{b.classList.add("show");b.innerHTML=`<div class="note">🔄 Aggiorno i programmi di domani per ${safeText(name)}…</div>`;});
+  const key=sorrisiCacheKey(name,date),cached=sorrisiCache()[key];
+  let programs=cached?.programs||[];try{programs=await fetchSorrisiPrograms(name,date);}catch(e){}
+  const html=programs.length
+    ? `<div class="note"><b>${safeText(name)} · domani</b> · Fonte TV Sorrisi e Canzoni</div>`+programs.slice(0,10).map(p=>`<div class="internal-program-row"><div class="internal-program-time">${safeText(p.time)}</div><div class="internal-program-title">${safeText(p.title)}</div></div>`).join("")+`<div class="internal-program-actions"><button class="secondary" onclick="showProgramsForChannel('${encodeURIComponent(name)}')">📅 Programmazione completa nell’app</button><button class="secondary" onclick="showProgramsInline('${safeText(channelId)}','${encodeURIComponent(name)}')">Oggi</button></div>`
+    : `<div class="note">Programmazione di domani non disponibile automaticamente.</div>`;
+  boxes.forEach(b=>b.innerHTML=html);
+};
+async function loadSorrisiGuide(name=null,date=null){
+  name=name||$("sorrisiChannel")?.value||"Rai 1";date=date||dateFromKey($("sorrisiDate")?.value||dateKeyLocal(new Date()));
+  if($("sorrisiChannel")&&[...$("sorrisiChannel").options].some(o=>o.value===name))$("sorrisiChannel").value=name;if($("sorrisiDate"))$("sorrisiDate").value=dateKeyLocal(date);
+  const original=sorrisiOriginalUrl(name,date);if($("sorrisiOriginalLink"))$("sorrisiOriginalLink").href=original;const cached=sorrisiCache()[sorrisiCacheKey(name,date)];
+  if(cached?.programs?.length){renderSorrisiPrograms(name,date,cached.programs);$("sorrisiStatus").textContent=`Mostro i dati salvati di ${name}; controllo aggiornamenti…`;}else{$("sorrisiStatus").textContent=`Aggiorno ${name} da TV Sorrisi e Canzoni…`;$("sorrisiResults").innerHTML="";}
+  try{const programs=await fetchSorrisiPrograms(name,date);renderSorrisiPrograms(name,date,programs);$("sorrisiStatus").textContent=`Programmazione aggiornata · ${programs.length} programmi · ${new Date().toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit"})}.`;return programs;}
+  catch(e){if(cached?.programs?.length){$("sorrisiStatus").textContent="Aggiornamento web non disponibile: mostro l’ultima programmazione salvata.";return cached.programs;}$("sorrisiStatus").textContent="Non riesco a leggere automaticamente Sorrisi in questo momento. Apri la pagina originale dal pulsante qui sotto.";$("sorrisiResults").innerHTML=`<div class="epg-row">La fonte resta TV Sorrisi e Canzoni. Il caricamento automatico dipende dal browser e dal servizio lettore.</div>`;return [];}
+}
+function guideInlineId(name){return "guide_inline_"+normalizeSlugWord(name);}
+function renderGuideInline(name,date,programs,failed=false){
+  const box=document.getElementById(guideInlineId(name));if(!box)return;if(failed&&!programs?.length){box.classList.add("show");box.innerHTML=`<div class="note">Aggiornamento non disponibile. Usa “Sito Sorrisi”.</div>`;return;}
+  box.classList.add("show");box.innerHTML=(programs||[]).slice(0,8).map(p=>`<div class="mini-program"><div class="mini-time">${safeText(p.time)}</div><div class="mini-title">${safeText(p.title)}</div></div>`).join("")+`<div class="guide-updated">${safeText(date.toLocaleDateString("it-IT"))} · aggiornato ${new Date().toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit"})}</div>`;
+}
+window.updateGuideCard=async name=>{
+  const date=dateFromKey($("sorrisiDate")?.value||dateKeyLocal(new Date())),key=sorrisiCacheKey(name,date),cached=sorrisiCache()[key],box=document.getElementById(guideInlineId(name));if(box){box.classList.add("show");box.innerHTML=`<div class="note">🔄 Aggiorno ${safeText(name)}…</div>`;}
+  try{const programs=await fetchSorrisiPrograms(name,date);renderGuideInline(name,date,programs);return true;}catch(e){if(cached?.programs?.length){renderGuideInline(name,date,cached.programs);return true;}renderGuideInline(name,date,[],true);return false;}
+};
+window.openSorrisiChannel=name=>{const date=dateFromKey($("sorrisiDate")?.value||dateKeyLocal(new Date()));loadSorrisiGuide(name,date);$("sorrisiResults")?.scrollIntoView({behavior:"smooth",block:"start"});};
+window.openSorrisiOriginal=name=>{const date=dateFromKey($("sorrisiDate")?.value||dateKeyLocal(new Date()));window.open(sorrisiOriginalUrl(name,date),"_blank","noopener");};
+
+function allGuideCatalog(){
+  return [...OFFICIAL_DTT_CHANNELS.map(x=>({...x,pay:false,platform:"DTT"})),...SKY_OFFICIAL_CHANNELS.map(x=>({...x,platform:"Sky"}))];
+}
+
+function visibleGuideCatalog(){
+  const category=$("guideCategory")?.value||"",q=normalizeChannelKey($("guideSearch")?.value||"");return allGuideCatalog().filter(c=>(!category||c.category===category)&&(!q||normalizeChannelKey(c.name).includes(q)||String(c.n).includes(q)));
+}
+function renderOfficialGuideCatalog(){
+  const box=$("officialGuideChannels");if(!box)return;const list=visibleGuideCatalog();box.innerHTML=list.length?list.map(c=>`<div class="guide-channel">
+    <div class="guide-channel-head"><div class="channel-number-line"><span class="lcn-badge ${c.pay?'sky':''}">${safeText(c.n)}</span><span class="guide-channel-name">${safeText(c.name)}</span>${c.pay?'<span class="pay-badge">A PAGAMENTO</span>':'<span class="free-badge">IN CHIARO</span>'}</div><span class="source-badge">${safeText(c.category)}</span></div>
+    ${c.note?`<div class="note" style="margin-top:5px">${safeText(c.note)}</div>`:""}
+    <div class="actions"><button onclick="updateGuideCard('${safeText(c.name).replace(/'/g,"\'")}')">🔄 Aggiorna programmazione</button><button class="secondary" onclick="openSorrisiChannel('${safeText(c.name).replace(/'/g,"\'")}')">📺 Vista completa</button>${officialChannelUrl(c.name)?`<button class="secondary" onclick="openOfficialInside('${encodeURIComponent(c.name)}')">▶️ Guarda nell’app</button>`:""}${officialPlatformInfo(c.name)?`<button class="secondary" onclick="openOfficialExternal('${encodeURIComponent(c.name)}')">🌐 Piattaforma ufficiale</button>`:""}<button class="secondary" onclick="openSorrisiOriginal('${safeText(c.name).replace(/'/g,"\'")}')">📖 Sito Sorrisi</button>${c.pay?'<a class="btn secondary" href="https://assistenza.sky.it/programmazione" target="_blank" rel="noopener">🛰️ Guida Sky</a>':''}</div>
+    <div class="guide-inline" id="${guideInlineId(c.name)}"></div>
+  </div>`).join(""):'<div class="note">Nessun canale in questa categoria.</div>';
+}
+
+window.selectGuideChannel=name=>{
+  if(!epgPrograms.length){
+    $("scheduleSummary").textContent="Prima carica una guida EPG. Per Sky puoi usare la Guida Sky ufficiale o un XMLTV del tuo abbonamento.";
+    document.getElementById("scheduleSummary")?.scrollIntoView({behavior:"smooth",block:"center"});
+    return;
+  }
+  const key=normalizeName(name);
+  const candidates=[];
+  const seen=new Set();
+  for(const p of epgPrograms){
+    if(seen.has(p.channel))continue;
+    seen.add(p.channel);
+    candidates.push({id:p.channel,name:p.channelName||p.channel});
+  }
+  let found=candidates.find(x=>normalizeName(x.name)===key)||candidates.find(x=>normalizeName(x.name).includes(key)||key.includes(normalizeName(x.name)));
+  if(!found){
+    $("scheduleSummary").textContent=`${name}: non trovato nella guida EPG caricata. Per i canali Sky usa la guida ufficiale Sky oppure importa un XMLTV del tuo abbonamento.`;
+    document.getElementById("scheduleSummary")?.scrollIntoView({behavior:"smooth",block:"center"});
+    return;
+  }
+  $("scheduleChannel").value=found.id;
+  $("scheduleDate").value=$("scheduleDate").value||dateKeyLocal(new Date());
+  renderDaySchedule();renderWeekSchedule();
+  document.getElementById("daySchedule")?.scrollIntoView({behavior:"smooth",block:"start"});
+};
+
+function renderOfficialNationalChannels(){
+  const box=$("officialNationalList");
+  if(!box)return;
+  const cat=$("officialCategory")?.value||"";
+  const q=normalizeChannelKey($("officialSearch")?.value||"");
+  const list=OFFICIAL_DTT_CHANNELS.filter(c=>(!cat||c.category===cat)&&(!q||normalizeChannelKey(c.name).includes(q)||String(c.n).includes(q)));
+  box.innerHTML=list.map(c=>`<div class="official-channel">
+    <div class="official-channel-head">
+      <div class="channel-number-line"><span class="lcn-badge">${c.n}</span><span class="official-channel-name">${safeText(c.name)}</span></div>
+      <span class="source-badge">${safeText(c.category)}</span>
+    </div>
+    ${(officialChannelUrl(c.name)||officialPlatformInfo(c.name))?`<div class="actions">${officialChannelUrl(c.name)?`<button class="secondary" onclick="openOfficialInside('${encodeURIComponent(c.name)}')">▶️ Guarda nell’app</button>`:""}${officialPlatformInfo(c.name)?`<button class="secondary" onclick="openOfficialExternal('${encodeURIComponent(c.name)}')">🌐 Piattaforma ufficiale</button>`:""}</div>`:""}
+  </div>`).join("");
+}
+
+function renderOfficialAudience(){
+  const box=$("officialAudienceList");
+  if(!box)return;
+  const cat=$("auditelCategory")?.value||"";
+  const q=normalizeChannelKey($("auditelSearch")?.value||"");
+  const list=AUDITEL_OFFICIAL_JUNE_2026.filter(x=>(!cat||x.group===cat)&&(!q||normalizeChannelKey(x.name).includes(q)||String(x.number).includes(q)))
+    .sort((a,b)=>(Number(a.number)||9999)-(Number(b.number)||9999)||a.name.localeCompare(b.name,"it"));
+  box.innerHTML=list.length?list.map(x=>`<div class="auditel-channel">
+    <div class="auditel-channel-head">
+      <div class="channel-number-line"><span class="lcn-badge ${x.group==='Sky'?'sky':''}">${safeText(x.number)}</span><span class="auditel-channel-name">${safeText(x.name)}</span></div>
+      <span class="source-badge">${safeText(x.group)}</span>
+    </div>
+    <div class="auditel-metrics">
+      <div class="auditel-metric"><small>Ascolto medio 20:30–22:30</small><b>👥 ${Number(x.am).toLocaleString("it-IT")}</b></div>
+      <div class="auditel-metric"><small>Share 20:30–22:30</small><b>📈 ${Number(x.share).toLocaleString("it-IT",{minimumFractionDigits:2,maximumFractionDigits:2})}%</b></div>
+    </div>
+  </div>`).join(""):'<div class="note">Nessun canale trovato nel report selezionato.</div>';
+}
+
+$("guideCategory").onchange=renderOfficialGuideCatalog;
+$("guideSearch").oninput=renderOfficialGuideCatalog;
+if($("refreshGuideCategory"))$("refreshGuideCategory").onclick=async()=>{
+  const category=$("guideCategory").value;if(!category){$("guideBatchStatus").textContent="Scegli prima una categoria: così l’aggiornamento resta veloce e non sovraccarica la fonte.";return;}
+  const list=visibleGuideCatalog();if(!list.length){$("guideBatchStatus").textContent="Nessun canale da aggiornare in questa categoria.";return;}let ok=0;$("guideBatchStatus").textContent=`Aggiornamento ${category}: 0/${list.length}…`;
+  for(let i=0;i<list.length;i+=3){const batch=list.slice(i,i+3),results=await Promise.all(batch.map(c=>updateGuideCard(c.name)));ok+=results.filter(Boolean).length;$("guideBatchStatus").textContent=`Aggiornamento ${category}: ${Math.min(i+3,list.length)}/${list.length} · riusciti ${ok}.`;await new Promise(r=>setTimeout(r,250));}
+  $("guideBatchStatus").textContent=`${category}: aggiornamento completato · ${ok}/${list.length} canali caricati.`;
+};
+$("officialCategory").onchange=renderOfficialNationalChannels;
+$("officialSearch").oninput=renderOfficialNationalChannels;
+$("auditelCategory").onchange=renderOfficialAudience;
+$("auditelSearch").oninput=renderOfficialAudience;
+
+// ===== Ascolti TV =====
+const IT_MONTHS=["gennaio","febbraio","marzo","aprile","maggio","giugno","luglio","agosto","settembre","ottobre","novembre","dicembre"];
+const IT_WEEKDAYS=["domenica","lunedi","martedi","mercoledi","giovedi","venerdi","sabato"];
+
+function normalizeSlugWord(s){
+  return String(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+}
+
+function audienceArticleUrl(date){
+  const wd=IT_WEEKDAYS[date.getDay()];
+  const day=date.getDate();
+  const month=IT_MONTHS[date.getMonth()];
+  const year=date.getFullYear();
+  return `https://www.davidemaggio.it/ascolti-tv/ascolti-tv-${wd}-${day}-${month}-${year}`;
+}
+
+function audienceReaderUrl(date){
+  return `https://r.jina.ai/${audienceArticleUrl(date)}`;
+}
+
+function audienceCache(){
+  return readJSON(STORAGE.audienceCache,{});
+}
+
+function saveAudienceCache(key,data){
+  const cache=audienceCache();
+  cache[key]=data;
+  const keys=Object.keys(cache).sort().reverse().slice(0,20);
+  const trimmed={};
+  keys.forEach(k=>trimmed[k]=cache[k]);
+  localStorage.setItem(STORAGE.audienceCache,JSON.stringify(trimmed));
+}
+
+function audienceChannelAliases(){
+  const base=[...OFFICIAL_DTT_CHANNELS,...SKY_OFFICIAL_CHANNELS],rows=[];for(const c of base){rows.push({canonical:c.name,alias:c.name});for(const a of (c.aliases||[]))rows.push({canonical:c.name,alias:a});}
+  [["Rai 1 HD","Rai1"],["Rai 2 HD","Rai2"],["Rai 3 HD","Rai3"],["Rai 4 HD","Rai4"],["Rai Movie HD","RaiMovie"],["Rai News 24 HD","RaiNews 24"],["Canale 5","Canale5"],["Italia 1","Italia1"],["Retequattro","Rete4"],["TV8","Tv8"],["TV2000","TV 2000"],["20 Mediaset","20"]].forEach(x=>rows.push({canonical:x[0],alias:x[1]}));return rows.sort((a,b)=>normalizeChannelKey(b.alias).length-normalizeChannelKey(a.alias).length);
+}
+const AUDIENCE_ALIASES=audienceChannelAliases();
+function findAudienceChannel(segment){
+  const stripped=String(segment||"").replace(/^(?:Su|Sul|Sulla|Sui|Sulle)\s+/i,"").trim(),key=normalizeChannelKey(stripped);for(const a of AUDIENCE_ALIASES){const ak=normalizeChannelKey(a.alias);if(key===ak||key.startsWith(ak+" "))return {name:a.canonical,alias:a.alias};}const raw=stripped.match(/^([^,.:]{1,24})\s+/);return {name:raw?raw[1].trim():"Canale",alias:raw?raw[1].trim():""};
+}
+function splitAudienceSegments(text){const cleaned=String(text||"").replace(/\s+/g," ").trim();if(!cleaned)return[];return cleaned.split(/(?=(?:Su|Sul|Sulla|Sui|Sulle)\s+)/i).map(x=>x.trim()).filter(x=>/^(?:Su|Sul|Sulla|Sui|Sulle)\s+/i.test(x));}
+function audienceMetrics(text){const viewers=[...String(text).matchAll(/([0-9]{1,3}(?:\.[0-9]{3})+)\s+spettatori/gi)].map(m=>m[1]);const shares=[...String(text).matchAll(/([0-9]{1,2}(?:[.,][0-9]+)?)%/g)].map(m=>m[1].replace(",",".")+"%");return {viewers:[...new Set(viewers)],shares:[...new Set(shares)]};}
+function extractAudience(markdown,date){
+  const lines=String(markdown||"").split(/\r?\n/).map(x=>x.trim()).filter(Boolean);let headline="";for(const line of lines){const clean=line.replace(/^#+\s*/,"").replace(/^Title:\s*/i,"").trim();if(/^Ascolti TV\s*\|/i.test(clean)&&!/Total Audience/i.test(clean)){headline=clean.replace(/\s+-\s+Davide Maggio.*$/i,"");break;}}
+  const sectionNames={"access prime time":"Access Prime Time","preserale":"Preserale","daytime mattina":"Daytime Mattina","daytime mezzogiorno":"Daytime Mezzogiorno","daytime pomeriggio":"Daytime Pomeriggio","seconda serata":"Seconda Serata","telegiornali":"Telegiornali"},buckets={"Prima serata":[]};let current="Prima serata";
+  for(const line of lines){const hm=line.match(/^##\s+(.+)/);if(hm){const k=normalizeChannelKey(hm[1]);current=sectionNames[k]||null;if(current&&!buckets[current])buckets[current]=[];continue;}if(!current||!/(?:Su|Sul|Sulla|Sui|Sulle)\s+/i.test(line)||!/spettatori|%|TG1|TG2|TG3|TG5|STUDIO APERTO|TGLA7/i.test(line))continue;buckets[current].push(line.replace(/^[-*]\s*/,""));}
+  const dayparts=[];for(const [section,paras] of Object.entries(buckets)){const rows=[];for(const para of paras){for(const seg of splitAudienceSegments(para)){const ch=findAudienceChannel(seg),m=audienceMetrics(seg);let text=seg.replace(/^(?:Su|Sul|Sulla|Sui|Sulle)\s+/i,"");const aliasKey=normalizeChannelKey(ch.alias),words=text.split(/\s+/),take=normalizeChannelKey(words.slice(0,Math.max(1,ch.alias.split(/\s+/).length)).join(" "));if(take===aliasKey)text=words.slice(ch.alias.split(/\s+/).length).join(" ");rows.push({channel:ch.name,text:text.trim(),viewers:m.viewers,shares:m.shares});}}if(rows.length)dayparts.push({section,rows});}
+  const entries=[];for(const d of dayparts)for(const r of d.rows)entries.push({name:r.channel,viewers:r.viewers[0]||"",share:r.shares[0]||"",section:d.section,text:r.text});const sentences=[];for(const d of dayparts)for(const r of d.rows)sentences.push(`${d.section} · ${r.channel}: ${r.text}`);
+  return {date:dateKeyLocal(date),headline,entries,programEntries:[],sentences,dayparts,source:audienceArticleUrl(date),fetchedAt:new Date().toISOString()};
+}
+let lastAudienceData=null;
+function renderAudience(data){
+  lastAudienceData=data;const box=$("audienceResults"),date=dateFromKey(data.date),title=data.headline||`Ascolti TV · ${date.toLocaleDateString("it-IT",{weekday:"long",day:"numeric",month:"long",year:"numeric"})}`;if($("dailyAudienceSource"))$("dailyAudienceSource").href=data.source;
+  const sectionFilter=$("audienceDaypartFilter")?.value||"",q=normalizeChannelKey($("audienceChannelSearch")?.value||"");const blocks=(data.dayparts||[]).filter(d=>!sectionFilter||d.section===sectionFilter).map(d=>{const rows=d.rows.filter(r=>!q||normalizeChannelKey(r.channel+" "+r.text).includes(q));if(!rows.length)return"";return `<div class="daypart-block"><div class="daypart-title"><span>${safeText(d.section)}</span><span class="source-badge">${rows.length} canali/righe</span></div>${rows.map(r=>`<div class="daypart-row"><div class="daypart-row-head"><span class="daypart-channel">📺 ${safeText(r.channel)}</span></div><div class="daypart-text">${safeText(r.text)}</div><div class="daypart-metrics">${(r.viewers||[]).map(v=>`<span>👥 ${safeText(v)} spettatori</span>`).join("")}${(r.shares||[]).map(s=>`<span>📈 ${safeText(s)} share</span>`).join("")}</div><div class="channel-source-actions"><button class="channel-source-btn programs" onclick="showProgramsForChannel('${encodeURIComponent(r.channel)}')">📅 Programmi ${safeText(r.channel)}</button><a class="channel-source-btn audience" href="${safeText(data.source)}" target="_blank" rel="noopener">📰 Fonte ascolti</a></div></div>`).join("")}</div>`;}).join("");
+  box.innerHTML=`<div class="audience-row"><b>${safeText(title)}</b><div class="note" style="margin-top:5px">Fonte giornaliera: DavideMaggio.it · dati Auditel riportati dalla rassegna. Ultimo aggiornamento ${new Date(data.fetchedAt||Date.now()).toLocaleString("it-IT")}.</div></div>`+(blocks||'<div class="audience-row">Nessun dato trovato con questi filtri. Se la pagina originale mostra più valori, aprila dal pulsante fonte.</div>')+`<div class="audience-source"><a class="btn secondary" href="${data.source}" target="_blank" rel="noopener">📰 Apri articolo originale</a><a class="btn secondary" href="https://www.auditel.it/ascolti/" target="_blank" rel="noopener">📈 Auditel</a></div>`;
+}
+
+async function loadAudienceForDate(date,{silent=false}={}){
+  if($("dailyAudienceSource"))$("dailyAudienceSource").href=audienceArticleUrl(date);
+  const key=dateKeyLocal(date);
+  const cache=audienceCache();
+  if(cache[key] && !silent){
+    $("audienceStatus").textContent=`Dati salvati per ${date.toLocaleDateString("it-IT")}. Aggiorno dal web…`;
+    renderAudience(cache[key]);
+  }else if(!silent){
+    $("audienceStatus").textContent=`Caricamento ascolti del ${date.toLocaleDateString("it-IT")}…`;
+    $("audienceResults").innerHTML="";
+  }
+
+  try{
+    const res=await fetch(audienceReaderUrl(date),{cache:"no-store"});
+    if(!res.ok)throw new Error("Pagina non disponibile");
+    const text=await res.text();
+    if(!text || /404|Page not found/i.test(text.slice(0,900)))throw new Error("Dati non ancora pubblicati");
+    const data=extractAudience(text,date);
+    if(!data.headline && !(data.dayparts||[]).length && !data.entries.length && !data.sentences.length)throw new Error("Dati non trovati");
+    saveAudienceCache(key,data);
+    if(!silent){
+      renderAudience(data);
+      $("audienceStatus").textContent=`Ascolti caricati · ${date.toLocaleDateString("it-IT")}.`;
+    }
+    return data;
+  }catch(e){
+    if(cache[key]){
+      if(!silent){
+        renderAudience(cache[key]);
+        $("audienceStatus").textContent="Connessione non disponibile: mostro i dati salvati in precedenza.";
+      }
+      return cache[key];
+    }
+    if(!silent){
+      $("audienceStatus").textContent="Ascolti non disponibili per questa data oppure non ancora pubblicati. Prova un giorno precedente.";
+      $("audienceResults").innerHTML=`<div class="audience-source">
+        <a class="btn secondary" href="${audienceArticleUrl(date)}" target="_blank" rel="noopener">📰 Prova pagina del giorno</a>
+        <a class="btn secondary" href="https://www.auditel.it/ascolti/" target="_blank" rel="noopener">📈 Auditel ufficiale</a>
+      </div>`;
+    }
+    return null;
+  }
+}
+
+async function loadLatestAudience(){
+  $("audienceStatus").textContent="Cerco l'ultimo giorno con ascolti pubblicati…";
+  $("audienceResults").innerHTML="";
+  for(let offset=1;offset<=9;offset++){
+    const date=addDays(new Date(),-offset);
+    const data=await loadAudienceForDate(date,{silent:true});
+    if(data){
+      $("audienceDate").value=dateKeyLocal(date);
+      renderAudience(data);
+      $("audienceStatus").textContent=`Ultimi ascolti trovati: ${date.toLocaleDateString("it-IT",{weekday:"long",day:"numeric",month:"long",year:"numeric"})}.`;
+      return;
+    }
+  }
+  $("audienceStatus").textContent="Non sono riuscito a recuperare gli ascolti degli ultimi giorni. Usa i collegamenti Auditel / Ascolti giornalieri.";
+}
+
+function renderAudienceDayButtons(){
+  const box=$("audienceDays");
+  if(!box)return;
+  const rows=[];
+  for(let i=1;i<=7;i++){
+    const d=addDays(new Date(),-i);
+    rows.push(`<button class="day-chip" data-audience-date="${dateKeyLocal(d)}">${d.toLocaleDateString("it-IT",{weekday:"short",day:"2-digit",month:"2-digit"})}</button>`);
+  }
+  box.innerHTML=rows.join("");
+  box.querySelectorAll("[data-audience-date]").forEach(btn=>btn.onclick=()=>{
+    $("audienceDate").value=btn.dataset.audienceDate;
+    loadAudienceForDate(dateFromKey(btn.dataset.audienceDate));
+  });
+}
+
+$("loadAudience").onclick=()=>{
+  const date=dateFromKey($("audienceDate").value||dateKeyLocal(addDays(new Date(),-1)));
+  loadAudienceForDate(date);
+};
+
+$("latestAudience").onclick=loadLatestAudience;
+if($("audienceDaypartFilter"))$("audienceDaypartFilter").onchange=()=>{if(lastAudienceData)renderAudience(lastAudienceData);};
+if($("audienceChannelSearch"))$("audienceChannelSearch").oninput=()=>{if(lastAudienceData)renderAudience(lastAudienceData);};
+
+if($("openAudienceSearch"))$("openAudienceSearch").onclick=()=>{
+  const date=dateFromKey($("audienceDate").value||dateKeyLocal(addDays(new Date(),-1)));
+  const q=`ascolti tv Auditel ${date.toLocaleDateString("it-IT",{day:"numeric",month:"long",year:"numeric"})}`;
+  window.open("https://www.google.com/search?q="+encodeURIComponent(q),"_blank","noopener");
+};
+
+document.querySelectorAll("[data-audience-shift]").forEach(btn=>btn.onclick=()=>{
+  const date=addDays(new Date(),Number(btn.dataset.audienceShift));
+  $("audienceDate").value=dateKeyLocal(date);
+  loadAudienceForDate(date);
+});
+
+
+// ===== Ascolti programma per programma =====
+let lastProgramAudienceData=null;
+function programAudienceRows(data,query=""){
+  const q=normalizeChannelKey(query),rows=[];for(const d of (data?.dayparts||[]))for(const r of d.rows||[]){const hay=normalizeChannelKey(`${r.channel} ${r.text}`);if(q&&!hay.includes(q))continue;rows.push({name:r.channel,programText:r.text,viewers:(r.viewers||[]).join(" · "),share:(r.shares||[]).join(" · "),section:d.section});}if(rows.length)return rows;
+  const merged=[],seen=new Set();for(const x of [...(data?.programEntries||[]),...(data?.entries||[])]){const key=normalizeChannelKey(x.name+" "+(x.text||""));if(!key||seen.has(key))continue;seen.add(key);if(q&&!key.includes(q))continue;merged.push(x)}return merged;
+}
+function renderProgramAudience(data){
+  lastProgramAudienceData=data;const q=$("programAudienceSearch")?.value.trim()||"",rows=programAudienceRows(data,q),box=$("programAudienceResults");if(!box)return;if(!rows.length){box.innerHTML=`<div class="program-audience-row">Nessun dato trovato per <b>${safeText(q||"il programma cercato")}</b> in questa data. Prova un altro giorno oppure apri la fonte giornaliera.</div>`;return;}
+  box.innerHTML=rows.slice(0,60).map(x=>`<div class="program-audience-row"><b>${safeText(x.name)} · ${safeText(x.section||"")}</b>${x.programText?`<div class="daypart-text">${safeText(x.programText)}</div>`:""}<div class="metrics">${x.viewers?`<span>👥 ${safeText(x.viewers)} spettatori</span>`:""}${x.share?`<span>📈 ${safeText(x.share)} share</span>`:""}</div><div class="program-source">Fonte della giornata: DavideMaggio.it · dati Auditel riportati.</div><div class="channel-source-actions"><button class="channel-source-btn programs" onclick="showProgramsForChannel('${encodeURIComponent(x.name)}')">📅 Programmi su Sorrisi</button><a class="channel-source-btn audience" href="${safeText(data.source||audienceArticleUrl(dateFromKey(data.date)))}" target="_blank" rel="noopener">📰 Fonte ascolti</a></div></div>`).join("");
+}
+async function loadProgramAudienceForDate(date,{latest=false}={}){
+  $("programAudienceStatus").textContent=`Cerco gli ascolti programma per programma del ${date.toLocaleDateString("it-IT")}…`;const data=await loadAudienceForDate(date,{silent:true});
+  if(data){$("programAudienceDate").value=dateKeyLocal(date);renderProgramAudience(data);$("programAudienceStatus").textContent=`Ascolti caricati · ${date.toLocaleDateString("it-IT")}.`;return data;}
+  if(!latest)$("programAudienceStatus").textContent="Dati programma per programma non disponibili per questa data.";return null;
+}
+async function loadLatestProgramAudience(){
+  $("programAudienceStatus").textContent="Cerco l’ultimo giorno con ascolti disponibili…";
+  for(let offset=1;offset<=9;offset++){const d=addDays(new Date(),-offset),data=await loadProgramAudienceForDate(d,{latest:true});if(data&&programAudienceRows(data,$("programAudienceSearch")?.value||"").length){$("programAudienceStatus").textContent=`Ultimo risultato trovato: ${d.toLocaleDateString("it-IT",{weekday:"long",day:"numeric",month:"long",year:"numeric"})}.`;return;}}
+  $("programAudienceStatus").textContent="Non ho trovato un risultato negli ultimi giorni. Prova una data diversa o verifica le fonti ufficiali.";
+}
+function verifyProgramOfficial(){
+  const name=$("programAudienceSearch")?.value.trim()||"programma TV",date=dateFromKey($("programAudienceDate")?.value||dateKeyLocal(addDays(new Date(),-1))),d=date.toLocaleDateString("it-IT",{day:"numeric",month:"long",year:"numeric"});
+  const q=`${name} ascolti Auditel ${d} site:auditel.it OR site:quimediaset.it OR site:rai.it`;window.open("https://www.google.com/search?q="+encodeURIComponent(q),"_blank","noopener");
+}
+
+function activatePanel(panelId){
+  const btn=[...document.querySelectorAll(".tab")].find(x=>x.dataset.panel===panelId);
+  if(btn)btn.click();
+}
+
+window.showProgramsForChannel=encodedName=>{
+  const name=decodeURIComponent(encodedName||"");
+  activatePanel("epg");
+  const d=new Date();
+  if($("sorrisiChannel")){
+    const opts=[...$("sorrisiChannel").options];
+    const exact=opts.find(o=>normalizeChannelKey(o.value)===normalizeChannelKey(name));
+    if(exact)$("sorrisiChannel").value=exact.value;
+  }
+  if($("sorrisiDate"))$("sorrisiDate").value=dateKeyLocal(d);
+  loadSorrisiGuide(name,d);
+  setTimeout(()=>$("sorrisiResults")?.scrollIntoView({behavior:"smooth",block:"start"}),120);
+};
+
+async function loadLatestAudienceForChannel(name){
+  activatePanel("ascolti");
+  if($("audienceChannelSearch"))$("audienceChannelSearch").value=name;
+  if($("programAudienceSearch"))$("programAudienceSearch").value=name;
+  $("audienceStatus").textContent=`Cerco gli ultimi ascolti disponibili per ${name}…`;
+  $("programAudienceStatus").textContent=`Cerco programmi e ascolti disponibili per ${name}…`;
+  for(let offset=1;offset<=9;offset++){
+    const d=addDays(new Date(),-offset);
+    const data=await loadAudienceForDate(d,{silent:true});
+    if(!data)continue;
+    const rows=programAudienceRows(data,name);
+    if(!rows.length)continue;
+    if($("audienceDate"))$("audienceDate").value=dateKeyLocal(d);
+    if($("programAudienceDate"))$("programAudienceDate").value=dateKeyLocal(d);
+    renderAudience(data);
+    renderProgramAudience(data);
+    $("audienceStatus").textContent=`Ascolti di ${name} · ${d.toLocaleDateString("it-IT")}.`;
+    $("programAudienceStatus").textContent=`Programmi/ascolti di ${name} · ${d.toLocaleDateString("it-IT")}.`;
+    setTimeout(()=>$("programAudienceResults")?.scrollIntoView({behavior:"smooth",block:"start"}),120);
+    return data;
+  }
+  $("audienceStatus").textContent=`Nessun dato pubblico recente trovato per ${name}.`;
+  $("programAudienceStatus").textContent=`Nessun ascolto programma-per-programma recente trovato per ${name}.`;
+  return null;
+}
+
+window.showAudienceForChannel=encodedName=>{
+  const name=decodeURIComponent(encodedName||"");
+  loadLatestAudienceForChannel(name);
+};
+
+async function refreshAll(){
+  await refreshSavedPlaylists();
+
+  if($("epgUrl").value.trim()){
+    await loadEpgFromUrl();
+  }
+
+  $("listStatus").textContent="Aggiornamento completo terminato.";
+}
+
+$("refreshAll").onclick=refreshAll;
+
+const weatherCodes={
+  0:["Sereno","☀️"],
+  1:["Quasi sereno","🌤️"],
+  2:["Parzialmente nuvoloso","⛅"],
+  3:["Coperto","☁️"],
+  45:["Nebbia","🌫️"],
+  48:["Nebbia","🌫️"],
+  51:["Pioviggine","🌦️"],
+  53:["Pioviggine","🌦️"],
+  55:["Pioviggine","🌧️"],
+  61:["Pioggia","🌦️"],
+  63:["Pioggia","🌧️"],
+  65:["Pioggia forte","🌧️"],
+  71:["Neve","🌨️"],
+  73:["Neve","🌨️"],
+  75:["Neve forte","❄️"],
+  80:["Rovesci","🌦️"],
+  81:["Rovesci","🌧️"],
+  82:["Rovesci forti","⛈️"],
+  95:["Temporale","⛈️"],
+  96:["Temporale","⛈️"],
+  99:["Temporale forte","⛈️"]
+};
+
+async function geocodeWeather(city){
+  const res=await fetch(
+    "https://geocoding-api.open-meteo.com/v1/search?name="+
+    encodeURIComponent(city)+
+    "&count=1&language=it&format=json"
+  );
+
+  const data=await res.json();
+
+  if(!data.results?.length)throw new Error("Località non trovata");
+
+  return data.results[0];
+}
+
+async function loadWeather(){
+  const city=$("weatherCity").value.trim();
+
+  if(!city)return;
+
+  $("weatherStatus").textContent="Caricamento meteo…";
+
+  try{
+    const p=await geocodeWeather(city);
+
+    const params=new URLSearchParams({
+      latitude:p.latitude,
+      longitude:p.longitude,
+      timezone:"auto",
+      hourly:"temperature_2m,precipitation_probability,weather_code",
+      forecast_days:"2"
+    });
+
+    const res=await fetch("https://api.open-meteo.com/v1/forecast?"+params.toString(),{cache:"no-store"});
+    const data=await res.json();
+
+    const now=new Date();
+    let start=data.hourly.time.findIndex(t=>new Date(t)>=now);
+    if(start<0)start=0;
+
+    const end=Math.min(start+12,data.hourly.time.length);
+
+    let html="";
+
+    for(let i=start;i<end;i++){
+      const code=weatherCodes[data.hourly.weather_code[i]]||["Variabile","🌤️"];
+      const time=new Date(data.hourly.time[i]).toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit"});
+
+      html+=`
+        <div class="weather-hour">
+          <div><b>${i===start?"Ora":time}</b></div>
+          <div class="weather-icon">${code[1]}</div>
+          <div class="weather-temp">${Math.round(data.hourly.temperature_2m[i])}°</div>
+          <div class="note">🌧️ ${data.hourly.precipitation_probability[i]??0}%</div>
+        </div>
+      `;
+    }
+
+    $("weatherHours").innerHTML=html;
+    $("weatherStatus").textContent=`${p.name}${p.admin1?", "+p.admin1:""} · prossime 12 ore`;
+
+  }catch(e){
+    $("weatherStatus").textContent=e.message||"Meteo non disponibile.";
+  }
+}
+
+$("weatherBtn").onclick=loadWeather;
+$("weatherCity").addEventListener("keydown",e=>{
+  if(e.key==="Enter")loadWeather();
+});
+
+$("exportBackup").onclick=()=>{
+  const data={
+    app:"IPTV Italia",
+    version:1,
+    exportedAt:new Date().toISOString(),
+    channels,
+    playlists,
+    favorites,
+    epgUrl:$("epgUrl").value.trim()||localStorage.getItem(STORAGE.epgUrl)||"",
+    epgXml:localStorage.getItem(STORAGE.epgXml)||""
+  };
+
+  const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
+  const url=URL.createObjectURL(blob);
+
+  const a=document.createElement("a");
+  a.href=url;
+  a.download="iptv-italia-backup.json";
+  a.click();
+
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+
+  $("backupStatus").textContent="Backup esportato.";
+};
+
+$("importBackup").onchange=async e=>{
+  const file=e.target.files?.[0];
+  if(!file)return;
+
+  try{
+    const data=JSON.parse(await file.text());
+
+    channels=Array.isArray(data.channels)?data.channels:[];
+    playlists=Array.isArray(data.playlists)?data.playlists:[];
+    favorites=Array.isArray(data.favorites)?data.favorites:[];
+
+    if(data.epgUrl){
+      localStorage.setItem(STORAGE.epgUrl,data.epgUrl);
+      $("epgUrl").value=data.epgUrl;
+    }
+
+    if(data.epgXml){
+      localStorage.setItem(STORAGE.epgXml,data.epgXml);
+      try{parseXmltv(data.epgXml)}catch(_){}
+    }
+
+    saveState();
+    renderAll();
+    renderSavedPlaylists();
+
+    $("backupStatus").textContent="Backup ripristinato.";
+  }catch(err){
+    $("backupStatus").textContent="Backup non valido.";
+  }
+
+  e.target.value="";
+};
+
+$("clearEverything").onclick=()=>{
+  if(!confirm("Cancellare tutti i dati locali di IPTV Italia?"))return;
+
+  Object.values(STORAGE).forEach(key=>localStorage.removeItem(key));
+
+  channels=[];
+  playlists=[];
+  favorites=[];
+  epgPrograms=[];
+  currentChannel=null;
+
+  stopPlayer();
+  renderAll();
+  renderSavedPlaylists();
+
+  $("epgUrl").value="";
+  $("currentEpg").innerHTML='<div class="epg-row">Seleziona un canale.</div>';
+  $("backupStatus").textContent="Dati locali cancellati.";
+};
+
+
+// Impostazioni iniziali nuove sezioni
+if($("scheduleDate"))$("scheduleDate").value=dateKeyLocal(new Date());
+if($("audienceDate"))$("audienceDate").value=dateKeyLocal(addDays(new Date(),-1));
+renderAudienceDayButtons();
+
+const savedEpgUrl=localStorage.getItem(STORAGE.epgUrl)||"";
+$("epgUrl").value=savedEpgUrl||ITALY_EPG_SOURCES[0];
+
+const savedEpgXml=localStorage.getItem(STORAGE.epgXml)||"";
+if(savedEpgXml){
+  try{
+    parseXmltv(savedEpgXml);
+  }catch(_){}
+}
+
+renderAll();
+renderSavedPlaylists();
+renderOfficialGuideCatalog();
+renderOfficialNationalChannels();
+renderOfficialAudience();
+
+const lastId=localStorage.getItem(STORAGE.lastChannel);
+if(lastId){
+  const last=channels.find(c=>c.id===lastId);
+  if(last){
+    currentChannel=last;
+    $("currentTitle").textContent=last.name;
+    $("currentGroup").textContent=last.group||"";
+    renderCurrentEpg();
+  }
+}
+
+if("serviceWorker" in navigator){
+  window.addEventListener("load",()=>{
+    navigator.serviceWorker.register("./sw.js?v=8").catch(()=>{});
+  });
+}
+
+// v4 wiring Sorrisi + ascolti per programma
+fillSorrisiChannels();
+if($("sorrisiDate"))$("sorrisiDate").value=dateKeyLocal(new Date());
+if($("programAudienceDate"))$("programAudienceDate").value=dateKeyLocal(addDays(new Date(),-1));
+if($("dailyAudienceSource"))$("dailyAudienceSource").href=audienceArticleUrl(addDays(new Date(),-1));
+if($("loadSorrisiGuide"))$("loadSorrisiGuide").onclick=()=>loadSorrisiGuide();
+if($("sorrisiChannel"))$("sorrisiChannel").onchange=()=>{const name=$("sorrisiChannel").value,date=dateFromKey($("sorrisiDate").value||dateKeyLocal(new Date()));if($("sorrisiOriginalLink"))$("sorrisiOriginalLink").href=sorrisiOriginalUrl(name,date);};
+if($("sorrisiDate"))$("sorrisiDate").onchange=()=>{const name=$("sorrisiChannel").value,date=dateFromKey($("sorrisiDate").value||dateKeyLocal(new Date()));if($("sorrisiOriginalLink"))$("sorrisiOriginalLink").href=sorrisiOriginalUrl(name,date);};
+document.querySelectorAll("[data-sorrisi-shift]").forEach(btn=>btn.onclick=()=>{const d=addDays(new Date(),Number(btn.dataset.sorrisiShift));$("sorrisiDate").value=dateKeyLocal(d);loadSorrisiGuide(null,d);});
+if($("openSorrisiCurrent"))$("openSorrisiCurrent").onclick=()=>{const current=$("currentTitle")?.textContent||"",name=current&&!/nessun canale/i.test(current)?current:($("sorrisiChannel")?.value||"Rai 1");window.open(sorrisiOriginalUrl(name,new Date()),"_blank","noopener");};
+if($("loadProgramAudience"))$("loadProgramAudience").onclick=()=>{const d=dateFromKey($("programAudienceDate").value||dateKeyLocal(addDays(new Date(),-1)));loadProgramAudienceForDate(d);};
+if($("programAudienceSearch"))$("programAudienceSearch").oninput=()=>{if(lastProgramAudienceData)renderProgramAudience(lastProgramAudienceData);};
+if($("programAudienceLatest"))$("programAudienceLatest").onclick=loadLatestProgramAudience;
+if($("verifyProgramOfficial"))$("verifyProgramOfficial").onclick=verifyProgramOfficial;
+if($("exampleRuota"))$("exampleRuota").onclick=()=>{$("programAudienceSearch").value="La Ruota della Fortuna";loadLatestProgramAudience();};
+
+</script>
+
+</body>
+</html>
